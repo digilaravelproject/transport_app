@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 class LeadModel {
   final String? id;
   final String leadNo;
@@ -9,6 +7,10 @@ class LeadModel {
   final String route;
   final DateTime date;
   final String duration;
+  final String? tripType;
+  final double? distanceKm;
+  final double? tollAmount;
+  final int? tollCount;
   final String vehicleType;
   final String? vehicleTypeName;
   final int? vehicleTypeId; 
@@ -31,6 +33,10 @@ class LeadModel {
     required this.route,
     required this.date,
     required this.duration,
+    this.tripType,
+    this.distanceKm,
+    this.tollAmount,
+    this.tollCount,
     required this.vehicleType,
     this.vehicleTypeName,
     this.vehicleTypeId,
@@ -57,6 +63,10 @@ class LeadModel {
         date: json['date'] != null ? DateTime.parse(json['date']) : 
               json['trip_date'] != null ? DateTime.parse(json['trip_date']) : DateTime.now(),
         duration: json['duration'] ?? json['duration_days']?.toString() ?? '',
+        tripType: json['trip_type']?.toString(),
+        distanceKm: _toDouble(json['distance_km'] ?? json['distance']),
+        tollAmount: _toDouble(json['toll_amount'] ?? json['estimated_toll_amount']),
+        tollCount: json['toll_count'] is int ? json['toll_count'] : int.tryParse(json['toll_count']?.toString() ?? ''),
         vehicleType: json['vehicle_type']?.toString() ?? '',
         vehicleTypeName: json['vehicle_type_details']?['name']?.toString(),
         vehicleTypeId: int.tryParse(json['vehicle_type']?.toString() ?? ''),
@@ -84,6 +94,10 @@ class LeadModel {
         'route': route,
         'date': date.toIso8601String(),
         'duration': duration,
+        'trip_type': tripType,
+        'distance_km': distanceKm,
+        'toll_amount': tollAmount,
+        'toll_count': tollCount,
         'vehicle_type': vehicleType,
         'vehicle_type_name': vehicleTypeName,
         'vehicle_count': vehicleCount,

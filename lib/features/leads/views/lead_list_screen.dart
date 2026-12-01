@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:get/get.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/app_scaffold.dart';
-import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../core/widgets/app_status_chip.dart';
@@ -522,47 +520,48 @@ class _LeadCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, color: AppColors.primaryColor, size: 20),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                onSelected: (String result) async {
-                  if (lead.id != null) {
-                    await Get.find<LeadController>().updateLeadStatusDetail(lead.id!, result, showLoading: false);
-                  }
-                },
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                  PopupMenuItem<String>(
-                    value: 'Pending',
-                    child: Row(
-                      children: [
-                        const Icon(Iconsax.timer, size: 16, color: AppColors.primaryColor),
-                        const SizedBox(width: 12),
-                        AppText(AppTextConstants.markPending.tr, fontSize: 13),
-                      ],
+              if (lead.status.toLowerCase() != 'converted')
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert, color: AppColors.primaryColor, size: 20),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  onSelected: (String result) async {
+                    if (lead.id != null) {
+                      await Get.find<LeadController>().updateLeadStatusDetail(lead.id!, result, showLoading: false);
+                    }
+                  },
+                  itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                    PopupMenuItem<String>(
+                      value: 'Pending',
+                      child: Row(
+                        children: [
+                          const Icon(Iconsax.timer, size: 16, color: AppColors.primaryColor),
+                          const SizedBox(width: 12),
+                          AppText(AppTextConstants.markPending.tr, fontSize: 13),
+                        ],
+                      ),
                     ),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'Confirmed',
-                    child: Row(
-                      children: [
-                        const Icon(Iconsax.tick_circle, size: 16, color: Colors.green),
-                        const SizedBox(width: 12),
-                        AppText(AppTextConstants.markConfirmed.tr, fontSize: 13),
-                      ],
+                    PopupMenuItem<String>(
+                      value: 'Confirmed',
+                      child: Row(
+                        children: [
+                          const Icon(Iconsax.tick_circle, size: 16, color: Colors.green),
+                          const SizedBox(width: 12),
+                          AppText(AppTextConstants.markConfirmed.tr, fontSize: 13),
+                        ],
+                      ),
                     ),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'Cancelled',
-                    child: Row(
-                      children: [
-                        const Icon(Iconsax.close_circle, size: 16, color: Colors.red),
-                        const SizedBox(width: 12),
-                        AppText(AppTextConstants.markCancelled.tr, fontSize: 13, color: Colors.red),
-                      ],
+                    PopupMenuItem<String>(
+                      value: 'Cancelled',
+                      child: Row(
+                        children: [
+                          const Icon(Iconsax.close_circle, size: 16, color: Colors.red),
+                          const SizedBox(width: 12),
+                          AppText(AppTextConstants.markCancelled.tr, fontSize: 13, color: Colors.red),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               IconButton(
                 icon: const Icon(Iconsax.call, color: Colors.green, size: 20),
                 onPressed: () {},

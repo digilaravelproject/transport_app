@@ -14,6 +14,7 @@ import '../controllers/trip_controller.dart';
 import '../domain/models/trip_model.dart';
 import '../../../core/constants/app_text_constants.dart';
 import '../../../core/widgets/app_empty_state.dart';
+import '../../../core/widgets/language_button.dart';
 
 class TripListScreen extends GetView<TripController> {
   const TripListScreen({Key? key}) : super(key: key);
@@ -59,42 +60,49 @@ class TripListScreen extends GetView<TripController> {
                 else
                   const SizedBox(width: 36),
                 
-                GestureDetector(
-                  onTap: () async {
-                    final DateTimeRange? picked = await showDateRangePicker(
-                      context: context,
-                      firstDate: DateTime(2024),
-                      lastDate: DateTime(2027),
-                      initialDateRange: controller.fromDate.value != null && controller.toDate.value != null
-                        ? DateTimeRange(start: controller.fromDate.value!, end: controller.toDate.value!)
-                        : null,
-                    );
-                    if (picked != null) {
-                      controller.setDateFilter(picked.start, picked.end);
-                    }
-                  },
-                  child: Obx(() => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: (controller.fromDate.value != null) ? AppColors.primaryColor.withOpacity(0.1) : AppColors.slate100,
-                      borderRadius: BorderRadius.circular(20),
-                      border: (controller.fromDate.value != null) ? Border.all(color: AppColors.primaryColor) : null,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const LanguageButton(compact: true),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () async {
+                        final DateTimeRange? picked = await showDateRangePicker(
+                          context: context,
+                          firstDate: DateTime(2024),
+                          lastDate: DateTime(2027),
+                          initialDateRange: controller.fromDate.value != null && controller.toDate.value != null
+                            ? DateTimeRange(start: controller.fromDate.value!, end: controller.toDate.value!)
+                            : null,
+                        );
+                        if (picked != null) {
+                          controller.setDateFilter(picked.start, picked.end);
+                        }
+                      },
+                      child: Obx(() => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: (controller.fromDate.value != null) ? AppColors.primaryColor.withOpacity(0.1) : AppColors.slate100,
+                          borderRadius: BorderRadius.circular(20),
+                          border: (controller.fromDate.value != null) ? Border.all(color: AppColors.primaryColor) : null,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Iconsax.filter,
+                                color: (controller.fromDate.value != null) ? AppColors.primaryColor : AppColors.textColorPrimary, size: 14),
+                            const SizedBox(width: 4),
+                            AppText(
+                              (controller.fromDate.value != null) 
+                                ? '${DateFormat('dd MMM').format(controller.fromDate.value!)} - ${DateFormat('dd MMM').format(controller.toDate.value!)}'
+                                : AppTextConstants.filter.tr,
+                              color: (controller.fromDate.value != null) ? AppColors.primaryColor : AppColors.textColorPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600),
+                          ],
+                        ),
+                      )),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(Iconsax.filter,
-                            color: (controller.fromDate.value != null) ? AppColors.primaryColor : AppColors.textColorPrimary, size: 14),
-                        const SizedBox(width: 4),
-                        AppText(
-                          (controller.fromDate.value != null) 
-                            ? '${DateFormat('dd MMM').format(controller.fromDate.value!)} - ${DateFormat('dd MMM').format(controller.toDate.value!)}'
-                            : AppTextConstants.filter.tr,
-                          color: (controller.fromDate.value != null) ? AppColors.primaryColor : AppColors.textColorPrimary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600),
-                      ],
-                    ),
-                  )),
+                  ],
                 ),
               ],
             ),

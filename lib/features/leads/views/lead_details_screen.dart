@@ -10,7 +10,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_status_chip.dart';
-import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/custom_snackbar.dart';
 import '../../../routes/route_helper.dart';
 import '../controllers/lead_controller.dart';
 import '../domain/models/lead_model.dart';
@@ -77,6 +77,10 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
   }
 
   void _showStatusBottomSheet(String leadId, String currentStatus) {
+    if (currentStatus.toLowerCase() == 'converted') {
+      CustomSnackbar.showInfo('This lead has already been converted to a trip. Status cannot be changed.');
+      return;
+    }
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -190,6 +194,12 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
   }
 
   void _showConvertToTripDialog(String leadId) {
+    final details = controller.selectedLeadDetails.value;
+    final currentStatus = (details?['status'] ?? lead.status).toString().toLowerCase();
+    if (currentStatus == 'converted') {
+      CustomSnackbar.showWarning('This lead has already been converted to a trip');
+      return;
+    }
     Get.dialog(
       Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -282,6 +292,7 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
 
           final details = controller.selectedLeadDetails.value;
           final displayLead = details != null ? LeadModel.fromJson(details) : lead;
+          final bool isConverted = displayLead.status.toLowerCase() == 'converted';
 
           return SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -431,6 +442,14 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
                       ),
                     ),
                     _InfoRow(label: AppTextConstants.duration.tr, value: displayLead.duration.contains('Day') ? displayLead.duration : '${displayLead.duration} Days'),
+                    if (displayLead.tripType != null && displayLead.tripType!.isNotEmpty)
+                      _InfoRow(label: 'Trip Type', value: displayLead.tripType!),
+                    if (displayLead.distanceKm != null && displayLead.distanceKm! > 0)
+                      _InfoRow(label: 'Distance', value: '${displayLead.distanceKm} KM'),
+                    if (displayLead.tollAmount != null && displayLead.tollAmount! > 0)
+                      _InfoRow(label: 'Est. Toll', value: '₹ ${displayLead.tollAmount!.toInt()} (${displayLead.tollCount ?? 0} Tolls)')
+                    else if ((displayLead.tollCount ?? 0) > 0)
+                      _InfoRow(label: 'Est. Toll', value: 'As per NHAI (${displayLead.tollCount} Tolls)'),
                     _InfoRow(label: AppTextConstants.vehicle.tr, value: '${displayLead.vehicleCount} x ${displayLead.vehicleTypeName ?? displayLead.vehicleType}'),
                     if (displayLead.pickupAddress != null)
                       _InfoRow(label: AppTextConstants.pickup.tr, value: displayLead.pickupAddress!),
@@ -541,11 +560,12 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
                       label: AppTextConstants.followUp.tr,
                       onTap: () => Get.toNamed(RouteHelper.getFollowUpListRoute(), arguments: displayLead),
                     ),
-                    _GridActionButton(
-                      icon: Iconsax.add,
-                      label: AppTextConstants.createTrip.tr,
-                      onTap: () => _showConvertToTripDialog(displayLead.id!),
-                    ),
+                    if (!isConverted)
+                      _GridActionButton(
+                        icon: Iconsax.add,
+                        label: AppTextConstants.createTrip.tr,
+                        onTap: () => _showConvertToTripDialog(displayLead.id!),
+                      ),
                     _GridActionButton(
                       icon: Icons.description_rounded,
                       label: AppTextConstants.quotation.tr,
@@ -563,56 +583,6 @@ class _LeadDetailsScreenState extends State<LeadDetailsScreen> {
             ),
           );
         }),
-      ),
-    );
-  }
-}
-
-class _SectionItem extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color color;
-  final VoidCallback? onTap;
-
-  const _SectionItem({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.color,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppText(title, style: AppTextStyle.body, fontWeight: FontWeight.bold, fontSize: 13),
-                const SizedBox(height: 2),
-                AppText(subtitle, style: AppTextStyle.caption, color: AppColors.textColorSecondary),
-              ],
-            ),
-          ),
-          if (onTap != null)
-            Icon(Iconsax.arrow_right_3, size: 16, color: Colors.grey.shade400),
-        ],
       ),
     );
   }

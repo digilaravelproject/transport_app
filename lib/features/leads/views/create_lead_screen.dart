@@ -79,6 +79,14 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
     controller.advancePaymentController.text = lead.advancePayment.toString();
     controller.selectedDate.value = lead.date;
     controller.selectedDuration.value = lead.duration;
+    controller.selectedTripType.value = lead.tripType ?? 'One Way';
+    if (lead.distanceKm != null && lead.distanceKm! > 0) {
+      controller.tripDistanceKm.value = lead.distanceKm!;
+      controller.distanceController.text = lead.distanceKm!.toStringAsFixed(1);
+    } else {
+      controller.tripDistanceKm.value = 0.0;
+      controller.distanceController.clear();
+    }
     controller.selectedVehicleType.value = lead.vehicleType;
     controller.selectedVehicleTypeId.value = lead.vehicleTypeId;
     controller.vehicleCount.value = lead.vehicleCount;
@@ -115,6 +123,19 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
       _destinationControllers.add(TextEditingController());
       _destinationPoints.add(null);
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _triggerRouteCalculation();
+    });
+  }
+
+  void _triggerRouteCalculation() {
+    if (_pickupPoint != null && _destinationPoints.any((p) => p != null)) {
+      controller.calculateRouteAndTolls(
+        pickup: _pickupPoint!,
+        destinations: _destinationPoints,
+      );
+    }
   }
 
   @override
@@ -140,6 +161,7 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
         _destinationControllers.removeAt(index);
         _destinationPoints.removeAt(index);
       });
+      _triggerRouteCalculation();
     }
   }
 
@@ -155,6 +177,7 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
           _destinationControllers[index].text = result['name'];
         }
       });
+      _triggerRouteCalculation();
     }
   }
 
@@ -197,9 +220,38 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: _DropdownField(
+                            label: 'Trip Type',
+                            value: controller.selectedTripType,
+                            items: const ['One Way', 'Round Trip'],
+                            onChanged: (val) {
+                              if (val != null) {
+                                controller.setTripType(val);
+                              }
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _DropdownField(
                             label: 'Duration',
                             value: controller.selectedDuration,
                             items: const ['1 Day', '2 Days', '3 Days', '5 Days', '1 Week', 'Custom'],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: AppInputField(
+                            label: 'Vehicle Count',
+                            hint: 'Enter count',
+                            icon: Iconsax.bus,
+                            keyboardType: TextInputType.number,
+                            controller: _vehicleCountController,
+                            onChanged: (val) => controller.vehicleCount.value = int.tryParse(val) ?? 1,
+                            validator: (v) => AppValidators.validateEmpty(v, fieldName: 'Count'),
                           ),
                         ),
                       ],
@@ -211,18 +263,8 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
                       onChanged: (id, name) {
                         setState(() => vehicleTypeError = null);
                         if (id != null) controller.selectedVehicleTypeId.value = id;
-                        if (name != null) controller.selectedVehicleType.value = name;
+                        controller.selectedVehicleType.value = name;
                       },
-                    ),
-                    const SizedBox(height: 12),
-                    AppInputField(
-                      label: 'Vehicle Count',
-                      hint: 'Enter number of vehicles',
-                      icon: Iconsax.bus,
-                      keyboardType: TextInputType.number,
-                      controller: _vehicleCountController,
-                      onChanged: (val) => controller.vehicleCount.value = int.tryParse(val) ?? 1,
-                      validator: (v) => AppValidators.validateEmpty(v, fieldName: 'Count'),
                     ),
                   ],
                 ),
@@ -276,6 +318,314 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
                       icon: Icon(Iconsax.add, size: 18),
                       onPressed: _addDestination,
                     ),
+                    const SizedBox(height: 12),
+                    AppInputField(
+                      label: 'Distance (KM)',
+                      hint: 'Calculated distance',
+                      icon: Iconsax.routing,
+                      controller: controller.distanceController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      suffixIcon: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                        child: AppText('KM', fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryColor),
+                      ),
+                      onChanged: (val) {
+                        controller.tripDistanceKm.value = double.tryParse(val) ?? 0.0;
+                      },
+                    ),
+
+                    // Toll and Route Details Card
+                    Obx(() {
+                      if (controller.isCalculatingRoute.value) {
+                        return Container(
+                          margin: const EdgeInsets.only(top: 12),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryColor.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.primaryColor.withOpacity(0.2)),
+                          ),
+                          child: const Row(
+                            children: [
+                              SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor),
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: AppText(
+                                  'Calculating route distance & tolls from Google Maps...',
+                                  style: AppTextStyle.body,
+                                  fontSize: 12,
+                                  color: AppColors.primaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+
+                      final result = controller.routeCalculation.value;
+                      if (result == null) return const SizedBox.shrink();
+
+                      final isRoundTrip = controller.selectedTripType.value == 'Round Trip';
+                      final displayDistance = isRoundTrip
+                          ? '${(result.distanceKm * 2).toStringAsFixed(1)} km'
+                          : '${result.distanceKm} km';
+                      final String displayToll;
+                      if (result.hasOfficialPrice && result.totalTollAmount > 0) {
+                        displayToll = isRoundTrip
+                            ? '₹ ${(result.totalTollAmount * 2).toInt()}'
+                            : '₹ ${result.totalTollAmount.toInt()}';
+                      } else if (result.hasTolls) {
+                        displayToll = 'Applicable';
+                      } else {
+                        displayToll = '₹ 0';
+                      }
+                      final tollCount = result.tollCount;
+
+                      return Container(
+                        margin: const EdgeInsets.only(top: 14),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.slate200),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.03),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Header Row
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryColor.withOpacity(0.12),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Icon(Iconsax.receipt_2_1, size: 16, color: AppColors.primaryColor),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const AppText(
+                                      'Route & Toll Estimate',
+                                      style: AppTextStyle.subheading,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ],
+                                ),
+                                InkWell(
+                                  onTap: _triggerRouteCalculation,
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.slate100,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Iconsax.refresh, size: 12, color: AppColors.textColorSecondary),
+                                        SizedBox(width: 4),
+                                        AppText('Recalculate', fontSize: 11, color: AppColors.textColorSecondary),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+
+                            // Key Metrics Bar
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: AppColors.slate50,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                children: [
+                                  // Distance
+                                  Expanded(
+                                    child: _MetricBadge(
+                                      icon: Iconsax.routing,
+                                      label: 'Distance',
+                                      value: displayDistance,
+                                      subtext: isRoundTrip ? 'Round Trip' : 'One Way',
+                                    ),
+                                  ),
+                                  Container(width: 1, height: 28, color: AppColors.slate200),
+                                  // Duration
+                                  Expanded(
+                                    child: _MetricBadge(
+                                      icon: Iconsax.clock,
+                                      label: 'Est. Time',
+                                      value: result.durationText,
+                                    ),
+                                  ),
+                                  Container(width: 1, height: 28, color: AppColors.slate200),
+                                  // Tolls
+                                  Expanded(
+                                    child: _MetricBadge(
+                                      icon: Iconsax.ticket,
+                                      label: 'Tolls',
+                                      value: displayToll,
+                                      valueColor: result.hasTolls ? AppColors.primaryColor : Colors.green,
+                                      subtext: result.hasTolls
+                                          ? (result.hasOfficialPrice ? '$tollCount Plazas' : '$tollCount Plazas (As per NHAI)')
+                                          : 'Toll Free',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            // Toll Plazas / Road Details
+                            if (result.hasTolls && result.tollPlazas.isNotEmpty) ...[
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  AppText(
+                                    'Toll Plazas on Route (${result.tollPlazas.length}):',
+                                    style: AppTextStyle.label,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  AppText(
+                                    '${result.tollPlazas.length} Tolls on Highway',
+                                    fontSize: 11,
+                                    color: AppColors.textColorHint,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              ...List.generate(result.tollPlazas.length, (i) {
+                                final plaza = result.tollPlazas[i];
+                                final estAmt = isRoundTrip
+                                    ? (plaza.estimatedAmount * 2).toInt()
+                                    : plaza.estimatedAmount.toInt();
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 6),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: AppColors.slate200.withOpacity(0.8)),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 22,
+                                        height: 22,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryColor.withOpacity(0.12),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: AppText(
+                                          '${i + 1}',
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.primaryColor,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            AppText(
+                                              plaza.name,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            if (plaza.location.isNotEmpty)
+                                              AppText(
+                                                plaza.location,
+                                                fontSize: 10,
+                                                color: AppColors.textColorHint,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                      if (result.hasOfficialPrice && estAmt > 0)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primaryColor.withOpacity(0.08),
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: AppText(
+                                            '₹ $estAmt',
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.primaryColor,
+                                          ),
+                                        )
+                                      else
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.slate100,
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: const AppText(
+                                            'As per NHAI',
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.textColorSecondary,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                            ] else if (!result.hasTolls) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.green.withOpacity(0.08),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: Colors.green.withOpacity(0.2)),
+                                ),
+                                child: const Row(
+                                  children: [
+                                    Icon(Icons.check_circle_outline, size: 16, color: Colors.green),
+                                    SizedBox(width: 8),
+                                    Expanded(
+                                      child: AppText(
+                                        'Toll-Free Route: No tolls detected between these points.',
+                                        fontSize: 11,
+                                        color: Colors.green,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      );
+                    }),
                   ],
                 ),
               ),
@@ -520,6 +870,10 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
         "trip_route": "${_pickupPoint!['name']} to ${_destinationPoints.last!['name']}",
         "trip_date": controller.selectedDate.value.toIso8601String().split('T')[0],
         "duration_days": durationDays,
+        "trip_type": controller.selectedTripType.value,
+        "distance_km": double.tryParse(controller.distanceController.text) ?? controller.tripDistanceKm.value,
+        "toll_amount": controller.routeCalculation.value?.totalTollAmount ?? 0.0,
+        "toll_count": controller.routeCalculation.value?.tollCount ?? 0,
         "vehicle_type": controller.selectedVehicleTypeId.value ?? 1,
         "seating_capacity": controller.vehicleCount.value,
         "pickup_address": controller.pickupAddressController.text,
@@ -584,8 +938,14 @@ class _DropdownField extends StatelessWidget {
   final String label;
   final RxString value;
   final List<String> items;
+  final ValueChanged<String?>? onChanged;
 
-  const _DropdownField({required this.label, required this.value, required this.items});
+  const _DropdownField({
+    required this.label,
+    required this.value,
+    required this.items,
+    this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -639,9 +999,11 @@ class _DropdownField extends StatelessWidget {
                       );
                       if (result != null && result.isNotEmpty) {
                         value.value = result;
+                        onChanged?.call(result);
                       }
                     } else {
                       value.value = v;
+                      onChanged?.call(v);
                     }
                   }
                 },
@@ -655,6 +1017,54 @@ class _DropdownField extends StatelessWidget {
             ),
           );
         }),
+      ],
+    );
+  }
+}
+
+class _MetricBadge extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color? valueColor;
+  final String? subtext;
+
+  const _MetricBadge({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.subtext,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 13, color: AppColors.textColorHint),
+            const SizedBox(width: 4),
+            AppText(label, fontSize: 11, color: AppColors.textColorHint),
+          ],
+        ),
+        const SizedBox(height: 3),
+        AppText(
+          value,
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          color: valueColor ?? AppColors.textColorPrimary,
+        ),
+        if (subtext != null) ...[
+          const SizedBox(height: 1),
+          AppText(
+            subtext!,
+            fontSize: 10,
+            color: AppColors.textColorHint,
+          ),
+        ],
       ],
     );
   }

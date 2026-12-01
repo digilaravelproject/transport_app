@@ -7,7 +7,6 @@ import 'package:credit_debit/core/widgets/app_card.dart';
 import 'package:credit_debit/core/widgets/app_text.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../core/constants/app_text_constants.dart';
-import '../../settings/views/profile_screen.dart';
 import '../../membership/controllers/membership_controller.dart';
 import '../../membership/views/membership_screen.dart';
 import '../../membership/views/active_subscription_screen.dart';
@@ -34,6 +33,8 @@ class MoreScreen extends StatelessWidget {
       _ModuleItem(AppTextConstants.templates.tr, Iconsax.document_copy5, AppColors.primaryColor, route: RouteHelper.getTemplateListRoute()),
       _ModuleItem(AppTextConstants.reports.tr, Iconsax.chart_215, AppColors.errorColor, route: RouteHelper.getReportsDashboardRoute()),
       _ModuleItem(AppTextConstants.membership.tr, Iconsax.medal_star5, AppColors.infoColor, route: RouteHelper.getMembershipRoute()),
+      _ModuleItem(AppTextConstants.referAndEarn.tr, Iconsax.gift5, const Color(0xFF7C3AED), route: RouteHelper.getReferralRoute()),
+      _ModuleItem(AppTextConstants.wallet.tr, Iconsax.wallet_35, const Color(0xFFF59E0B), route: RouteHelper.getWalletRoute()),
       _ModuleItem(AppTextConstants.profile.tr, Iconsax.profile_circle5, AppColors.successColor, route: RouteHelper.getProfileRoute()),
     ];
 
@@ -42,6 +43,7 @@ class MoreScreen extends StatelessWidget {
         title: AppTextConstants.more.tr,
         subtitle: AppTextConstants.exploreAllModules.tr,
         showBackButton: false,
+        showLanguageButton: true,
       ),
       body: GridView.builder(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),

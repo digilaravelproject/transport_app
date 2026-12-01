@@ -14,6 +14,7 @@ import '../controllers/vehicle_type_controller.dart';
 import '../domain/models/vehicle_model.dart';
 import '../../../core/constants/app_text_constants.dart';
 import '../../../core/widgets/app_empty_state.dart';
+import '../../../core/widgets/language_button.dart';
 
 class VehicleListScreen extends GetView<VehicleController> {
   const VehicleListScreen({Key? key}) : super(key: key);
@@ -58,40 +59,47 @@ class VehicleListScreen extends GetView<VehicleController> {
                   )
                 else
                   const SizedBox(width: 36),
-                Obx(() => InkWell(
-                  onTap: () => _showFilterBottomSheet(context),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: controller.activeFiltersCount > 0 
-                          ? AppColors.primaryColor.withValues(alpha: 0.1) 
-                          : AppColors.slate100,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const LanguageButton(compact: true),
+                    const SizedBox(width: 8),
+                    Obx(() => InkWell(
+                      onTap: () => _showFilterBottomSheet(context),
                       borderRadius: BorderRadius.circular(20),
-                      border: controller.activeFiltersCount > 0 
-                          ? Border.all(color: AppColors.primaryColor.withValues(alpha: 0.2))
-                          : null,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Iconsax.filter, 
-                          color: controller.activeFiltersCount > 0 ? AppColors.primaryColor : AppColors.textColorPrimary, 
-                          size: 14
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: controller.activeFiltersCount > 0 
+                              ? AppColors.primaryColor.withValues(alpha: 0.1) 
+                              : AppColors.slate100,
+                          borderRadius: BorderRadius.circular(20),
+                          border: controller.activeFiltersCount > 0 
+                              ? Border.all(color: AppColors.primaryColor.withValues(alpha: 0.2))
+                              : null,
                         ),
-                        const SizedBox(width: 4),
-                        AppText(
-                          controller.activeFiltersCount > 0 
-                              ? '${AppTextConstants.filter.tr} (${controller.activeFiltersCount})' 
-                              : AppTextConstants.filter.tr,
-                          color: controller.activeFiltersCount > 0 ? AppColors.primaryColor : AppColors.textColorPrimary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600
+                        child: Row(
+                          children: [
+                            Icon(
+                              Iconsax.filter, 
+                              color: controller.activeFiltersCount > 0 ? AppColors.primaryColor : AppColors.textColorPrimary, 
+                              size: 14
+                            ),
+                            const SizedBox(width: 4),
+                            AppText(
+                              controller.activeFiltersCount > 0 
+                                  ? '${AppTextConstants.filter.tr} (${controller.activeFiltersCount})' 
+                                  : AppTextConstants.filter.tr,
+                              color: controller.activeFiltersCount > 0 ? AppColors.primaryColor : AppColors.textColorPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                )),
+                      ),
+                    )),
+                  ],
+                ),
               ],
             ),
           ),

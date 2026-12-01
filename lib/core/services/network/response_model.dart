@@ -5,6 +5,7 @@ class ResponseModel {
   final int? statusCode;
   final List<ErrorDetail>? errors;
   final Map<String, dynamic>? json;
+  final String? error;
 
   const ResponseModel({
     required this.isSuccess,
@@ -13,6 +14,7 @@ class ResponseModel {
     this.statusCode,
     this.errors,
     this.json,
+    this.error,
   });
 
   factory ResponseModel.fromJson(Map<String, dynamic> json, {int? statusCode}) {
@@ -73,6 +75,7 @@ class ResponseModel {
       bodyData.remove('msg');
       bodyData.remove('res');
       bodyData.remove('errors');
+      bodyData.remove('error');
       
       // If body is empty after removing keys, set to entire json
       if (bodyData.isEmpty) {
@@ -80,11 +83,31 @@ class ResponseModel {
       }
     }
 
-    // Use first error message if available, otherwise use main message
-    final message = firstErrorMessage ?? 
-                   json['msg']?.toString() ??
-                   json['message']?.toString() ??
-                   (success ? 'Success' : 'Something went wrong');
+    // Parse single 'error' field if present (string, map, or list)
+    String? serverError;
+    if (json['error'] != null) {
+      if (json['error'] is String && (json['error'] as String).trim().isNotEmpty) {
+        serverError = (json['error'] as String).trim();
+      } else if (json['error'] is Map) {
+        final errorMap = json['error'] as Map<String, dynamic>;
+        serverError = errorMap['message']?.toString() ??
+            errorMap['description']?.toString() ??
+            errorMap['error']?.toString();
+      } else if (json['error'] is List && (json['error'] as List).isNotEmpty) {
+        serverError = (json['error'] as List).first?.toString();
+      } else {
+        serverError = json['error'].toString().trim();
+      }
+    }
+
+    // Use error from server if failed, otherwise first validation error, or main message
+    final message = (!success && serverError != null && serverError.isNotEmpty)
+        ? serverError
+        : (firstErrorMessage ?? 
+           serverError ??
+           json['msg']?.toString() ??
+           json['message']?.toString() ??
+           (success ? 'Success' : 'Something went wrong'));
 
     return ResponseModel(
       isSuccess: success,
@@ -93,6 +116,7 @@ class ResponseModel {
       statusCode: statusCode,
       errors: errors,
       json: json,
+      error: serverError,
     );
   }
 
@@ -112,6 +136,8 @@ class ResponseModel {
     dynamic body,
     int? statusCode,
     List<ErrorDetail>? errors,
+    Map<String, dynamic>? json,
+    String? error,
   }) {
     return ResponseModel(
       isSuccess: isSuccess ?? this.isSuccess,
@@ -119,6 +145,8 @@ class ResponseModel {
       body: body ?? this.body,
       statusCode: statusCode ?? this.statusCode,
       errors: errors ?? this.errors,
+      json: json ?? this.json,
+      error: error ?? this.error,
     );
   }
 
@@ -127,6 +155,7 @@ class ResponseModel {
   String toString() {
     return 'ResponseModel(isSuccess: $isSuccess, '
         'message: $message, '
+        'error: $error, '
         'statusCode: $statusCode, '
         'errors: $errors, '
         'body: $body)';

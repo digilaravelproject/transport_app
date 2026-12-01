@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/constants/app_text_constants.dart';
+import '../../../core/widgets/language_button.dart';
 import '../controllers/finance_controller.dart';
 
 class FinanceScreen extends GetView<FinanceController> {
@@ -51,30 +52,37 @@ class FinanceScreen extends GetView<FinanceController> {
                   else
                     const SizedBox(width: 36),
                   
-                  GestureDetector(
-                    onTap: () => _showMonthPicker(context),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight.withOpacity(0.5),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.primaryColor.withOpacity(0.1)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Iconsax.calendar_2, color: AppColors.primaryColor, size: 14),
-                          const SizedBox(width: 6),
-                          AppText(
-                            _formatSelectedMonth(controller.selectedMonth.value),
-                            color: AppColors.primaryColor,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const LanguageButton(compact: true),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () => _showMonthPicker(context),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight.withOpacity(0.5),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: AppColors.primaryColor.withOpacity(0.1)),
                           ),
-                          const SizedBox(width: 4),
-                          const Icon(Iconsax.arrow_down_1, color: AppColors.primaryColor, size: 12),
-                        ],
+                          child: Row(
+                            children: [
+                              const Icon(Iconsax.calendar_2, color: AppColors.primaryColor, size: 14),
+                              const SizedBox(width: 6),
+                              AppText(
+                                _formatSelectedMonth(controller.selectedMonth.value),
+                                color: AppColors.primaryColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Iconsax.arrow_down_1, color: AppColors.primaryColor, size: 12),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),

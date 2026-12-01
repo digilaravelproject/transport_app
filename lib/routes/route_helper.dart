@@ -79,7 +79,6 @@ import '../features/finance/views/cash_in_entry_screen.dart';
 import '../features/finance/views/cash_out_entry_screen.dart';
 import '../features/finance/views/payment_history_screen.dart';
 import '../features/finance/views/payment_details_screen.dart';
-import '../features/finance/controllers/finance_controller.dart';
 import '../features/finance/bindings/finance_binding.dart';
 import '../features/inventory/views/inventory_list_screen.dart';
 import '../features/inventory/views/add_inventory_item_screen.dart';
@@ -134,6 +133,8 @@ import '../features/vehicles/views/vehicle_type_list_screen.dart';
 import '../features/vehicles/views/add_edit_vehicle_type_screen.dart';
 import '../features/vehicles/controllers/vehicle_type_controller.dart';
 import '../features/reports/views/all_reports_screen.dart';
+import '../features/referral/views/referral_screen.dart';
+import '../features/wallet/views/wallet_screen.dart';
 import 'app_routes.dart';
 
 class RouteHelper {
@@ -264,6 +265,8 @@ class RouteHelper {
   static String getEditRoleRoute() => AppRoutes.editRole;
   static String getRoleDetailsRoute() => AppRoutes.roleDetails;
   static String getMembershipRoute() => AppRoutes.membership;
+  static String getReferralRoute() => AppRoutes.referral;
+  static String getWalletRoute() => AppRoutes.wallet;
 
   // Settings & Profile
   static String getProfileRoute() => AppRoutes.profile;
@@ -882,6 +885,16 @@ class RouteHelper {
       name: AppRoutes.membership,
       page: () => const MembershipScreen(),
       binding: BindingsBuilder(() { Get.put(MembershipController()); }),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.referral,
+      page: () => const ReferralScreen(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.wallet,
+      page: () => const WalletScreen(),
       transition: Transition.rightToLeft,
     ),
     GetPage(

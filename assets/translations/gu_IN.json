@@ -642,5 +642,8 @@
   "gps_system": "જીપીએસ સિસ્ટમ",
   "gps_device_id": "જીપીએસ ડિવાઇસ આઈડી",
   "gps_device_id_hint": "દા.ત. GPS-DEV-10001",
-  "gps_status": "જીપીએસ સ્થિતિ"
+  "gps_status": "જીપીએસ સ્થિતિ",
+  "refer_and_earn": "રેફર કરો અને કમાઓ",
+  "wallet": "વૉલેટ",
+  "reward_wallet": "રિવોર્ડ વૉલેટ"
 }

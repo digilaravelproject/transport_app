@@ -81,6 +81,7 @@ class ApiChecker {
 
   static ResponseModel handleError(dynamic error, {bool showErrorScreen = false}) {
     if (error is DioException) {
+      Logger.e('DioError: ${error.message}');
       switch (error.type) {
         case DioExceptionType.connectionTimeout:
           if (showErrorScreen) {
@@ -248,8 +249,6 @@ class ApiChecker {
             statusCode: 500,
           );
       }
-
-      Logger.e('DioError: ${error.message}');
     } else {
       Logger.e('Error: $error');
       if (showErrorScreen) {
@@ -337,10 +336,23 @@ class ApiChecker {
       }
       
       // If not successful, return error
-      if (!isSuccess && res != null) {
-        final message = response.data['msg']?.toString() ?? 
-                       response.data['message']?.toString() ?? 
-                       'Something went wrong';
+      if (!isSuccess && (res != null || successValue != null)) {
+        String? serverError;
+        final rawError = response.data['error'];
+        if (rawError is String && rawError.trim().isNotEmpty) {
+          serverError = rawError.trim();
+        } else if (rawError is Map) {
+          serverError = rawError['message']?.toString() ??
+              rawError['description']?.toString() ??
+              rawError['error']?.toString();
+        } else if (rawError is List && rawError.isNotEmpty) {
+          serverError = rawError.first?.toString();
+        }
+
+        final message = serverError ??
+            response.data['msg']?.toString() ?? 
+            response.data['message']?.toString() ?? 
+            'Something went wrong';
         if (showToaster) CustomSnackbar.showError(message);
 
         return ResponseModel(
@@ -348,6 +360,7 @@ class ApiChecker {
           message: message,
           body: response.data['data'],
           statusCode: statusCode,
+          error: serverError,
         );
       }
     }
@@ -356,8 +369,23 @@ class ApiChecker {
   }
 
   static void _showErrorMessage(Response response, [String? defaultMessage]) {
-    final message = response.data['msg'] ?? defaultMessage ?? 'Something went wrong';
-    CustomSnackbar.showError(message);
+    String? message;
+    if (response.data is Map) {
+      final rawError = response.data['error'];
+      if (rawError is String && rawError.trim().isNotEmpty) {
+        message = rawError.trim();
+      } else if (rawError is Map) {
+        message = rawError['message']?.toString() ??
+            rawError['description']?.toString() ??
+            rawError['error']?.toString();
+      } else if (rawError is List && rawError.isNotEmpty) {
+        message = rawError.first?.toString();
+      }
+      message ??= response.data['msg']?.toString() ?? response.data['message']?.toString();
+    } else if (response.data is String && (response.data as String).trim().isNotEmpty) {
+      message = response.data as String;
+    }
+    CustomSnackbar.showError(message ?? defaultMessage ?? 'Something went wrong');
   }
 
   static void _showValidationErrors(Response response) {

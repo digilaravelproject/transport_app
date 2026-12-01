@@ -716,4 +716,7 @@ class AppTextConstants {
   static const String gpsDeviceId = 'gps_device_id';
   static const String gpsDeviceIdHint = 'gps_device_id_hint';
   static const String gpsStatus = 'gps_status';
+  static const String referAndEarn = 'refer_and_earn';
+  static const String wallet = 'wallet';
+  static const String rewardWallet = 'reward_wallet';
 }

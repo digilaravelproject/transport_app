@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/language_button.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/app_list_tile.dart';
 import '../../../core/widgets/app_text.dart';
@@ -111,6 +112,8 @@ class HomeScreen extends StatelessWidget {
                                 );
                               }),
                             ),
+                            const LanguageButton(compact: true),
+                            const SizedBox(width: 8),
                             GestureDetector(
                               onTap: () => Get.toNamed(RouteHelper.getMembershipRoute()),
                               child: Container(

@@ -137,4 +137,6 @@ class AppRoutes {
   static const String vehicleTypeList = '/vehicle-type-list';
   static const String addVehicleType = '/add-vehicle-type';
   static const String editVehicleType = '/edit-vehicle-type';
+  static const String referral = '/referral';
+  static const String wallet = '/wallet';
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
 import '../theme/app_colors.dart';
+import 'language_button.dart';
 
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -9,6 +9,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final Widget? rightWidget;
   final VoidCallback? onBack;
   final bool showBackButton;
+  final bool showLanguageButton;
   final PreferredSizeWidget? bottom;
   final Color? backgroundColor;
   final Color? foregroundColor;
@@ -21,6 +22,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     this.rightWidget,
     this.onBack,
     this.showBackButton = true,
+    this.showLanguageButton = false,
     this.bottom,
     this.backgroundColor,
     this.foregroundColor,
@@ -36,12 +38,14 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       centerTitle: false,
       toolbarHeight: preferredSize.height,
-      leadingWidth: showLead ? 40 : 16,
+      leadingWidth: showLead ? 48 : 16,
       leading: showLead
           ? IconButton(
               onPressed: onBack ?? () => Navigator.of(context).pop(),
               icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: foregroundColor ?? AppColors.textColorPrimary),
               splashRadius: 24,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             )
           : const SizedBox(),
       titleSpacing: 0,
@@ -71,11 +75,19 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
           ],
         ],
       ),
-      actions: (trailing != null || rightWidget != null) ? [
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: trailing ?? rightWidget!,
-        )
+      actions: (showLanguageButton || trailing != null || rightWidget != null) ? [
+        if (showLanguageButton)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: LanguageButton(compact: true),
+            ),
+          ),
+        if (trailing != null || rightWidget != null)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: trailing ?? rightWidget!,
+          )
       ] : null,
       bottom: bottom,
     );

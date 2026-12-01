@@ -6,8 +6,7 @@ import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/constants/app_text_constants.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/services/translations/localization_controller.dart';
+import '../../../core/widgets/language_button.dart';
 import 'package:get/get.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -19,6 +18,7 @@ class ProfileScreen extends StatelessWidget {
       useScaffold: false,
       appBar: AppHeader(
         title: AppTextConstants.profile.tr,
+        showLanguageButton: true,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -144,39 +144,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _showLanguageDialog(BuildContext context) {
-    Get.bottomSheet(
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppText(AppTextConstants.selectLanguage.tr, style: AppTextStyle.heading, fontSize: 18),
-            const SizedBox(height: 20),
-            ...AppConstants.languages.map((language) {
-              return ListTile(
-                title: AppText(language.nativeName, style: AppTextStyle.body),
-                subtitle: AppText(language.name.tr, style: AppTextStyle.caption),
-                onTap: () {
-                  Get.find<LocalizationController>().setLanguage(language.code);
-                  Get.back();
-                },
-                trailing: Get.find<LocalizationController>().currentLanguageCode == language.code
-                    ? const Icon(Icons.check_circle_rounded, color: AppColors.primaryColor)
-                    : null,
-              );
-            }).toList(),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
-    );
+    LanguageButton.showLanguageBottomSheet(context);
   }
 
   Widget _buildSectionTitle(String title) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/network/api_client.dart';
+import '../../../core/services/network/google_maps_service.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../domain/models/lead_model.dart';
 import '../../trips/controllers/trip_controller.dart';
@@ -44,14 +45,21 @@ class LeadController extends GetxController {
   final advancePaymentController = TextEditingController();
   final pickupAddressController = TextEditingController();
   final destinationController = TextEditingController();
+  final distanceController = TextEditingController();
   
   final selectedDate = DateTime.now().obs;
   final selectedDuration = '1 Day'.obs;
+  final selectedTripType = 'One Way'.obs;
   final selectedVehicleType = ''.obs;
   final selectedVehicleTypeId = Rxn<int>();
   final vehicleCount = 1.obs;
   final destinationPoints = <Map<String, dynamic>>[].obs;
   final selectedCountryCode = '+91'.obs;
+  
+  final tripDistanceKm = 0.0.obs;
+  final isCalculatingRoute = false.obs;
+  final routeCalculation = Rxn<RouteCalculationResult>();
+  final GoogleMapsService _mapsService = GoogleMapsService();
 
   // Quick Presets
   final List<Map<String, dynamic>> tripPresets = [
@@ -104,8 +112,15 @@ class LeadController extends GetxController {
     selectedDuration.value = preset['duration'];
     selectedVehicleType.value = preset['vehicle'];
     totalAmountController.text = preset['amount'];
-    
-    totalAmountController.notifyListeners();
+
+    calculateRouteAndTolls(
+      pickup: {'name': preset['pickup'], 'lat': 0.0, 'lng': 0.0},
+      destinations: (preset['destinations'] as List<String>).map((name) => {
+        'name': name,
+        'lat': 0.0,
+        'lng': 0.0,
+      }).toList(),
+    );
   }
 
   @override
@@ -367,19 +382,72 @@ class LeadController extends GetxController {
     advancePaymentController.clear();
     pickupAddressController.clear();
     destinationController.clear();
+    distanceController.clear();
     selectedDate.value = DateTime.now();
     selectedDuration.value = '1 Day';
+    selectedTripType.value = 'One Way';
     selectedVehicleType.value = '';
     selectedVehicleTypeId.value = null;
     vehicleCount.value = 1;
     destinationPoints.clear();
     selectedCountryCode.value = '+91';
+    tripDistanceKm.value = 0.0;
+    routeCalculation.value = null;
+    isCalculatingRoute.value = false;
   }
 
   double get pendingAmount {
     double total = double.tryParse(totalAmountController.text) ?? 0;
     double advance = double.tryParse(advancePaymentController.text) ?? 0;
     return total - advance;
+  }
+
+  void setTripType(String type) {
+    selectedTripType.value = type;
+    if (routeCalculation.value != null) {
+      double baseKm = routeCalculation.value!.distanceKm;
+      double finalKm = (type == 'Round Trip') ? baseKm * 2 : baseKm;
+      tripDistanceKm.value = double.parse(finalKm.toStringAsFixed(1));
+      distanceController.text = tripDistanceKm.value.toStringAsFixed(1);
+    }
+  }
+
+  Future<void> calculateRouteAndTolls({
+    required Map<String, dynamic> pickup,
+    required List<Map<String, dynamic>?> destinations,
+  }) async {
+    final validDestinations = destinations.whereType<Map<String, dynamic>>().toList();
+    if (validDestinations.isEmpty) return;
+
+    isCalculatingRoute.value = true;
+    try {
+      final origin = pickup;
+      final destination = validDestinations.last;
+      final intermediates = validDestinations.length > 1
+          ? validDestinations.sublist(0, validDestinations.length - 1)
+          : <Map<String, dynamic>>[];
+
+      final result = await _mapsService.calculateRouteWithTolls(
+        origin: origin,
+        destination: destination,
+        intermediates: intermediates,
+      );
+
+      if (result != null) {
+        routeCalculation.value = result;
+        double km = result.distanceKm;
+        if (selectedTripType.value == 'Round Trip') {
+          km = double.parse((result.distanceKm * 2).toStringAsFixed(1));
+        }
+        tripDistanceKm.value = km;
+        distanceController.text = km.toStringAsFixed(1);
+        routeController.text = "${origin['name']} to ${destination['name']}";
+      }
+    } catch (e) {
+      print('Error calculating route & tolls: $e');
+    } finally {
+      isCalculatingRoute.value = false;
+    }
   }
 
   void calculateRoute() {
@@ -414,6 +482,14 @@ class LeadController extends GetxController {
     advancePaymentController.text = lead.advancePayment.toString();
     selectedDate.value = lead.date;
     selectedDuration.value = lead.duration;
+    selectedTripType.value = lead.tripType ?? 'One Way';
+    if (lead.distanceKm != null && lead.distanceKm! > 0) {
+      tripDistanceKm.value = lead.distanceKm!;
+      distanceController.text = lead.distanceKm!.toStringAsFixed(1);
+    } else {
+      tripDistanceKm.value = 0.0;
+      distanceController.clear();
+    }
     selectedVehicleType.value = lead.vehicleType;
     selectedVehicleTypeId.value = lead.vehicleTypeId;
     vehicleCount.value = lead.vehicleCount;
@@ -507,6 +583,10 @@ class LeadController extends GetxController {
     try {
       final Map<String, dynamic> data = {
         'trip_route': routeController.text,
+        'trip_type': selectedTripType.value,
+        'distance_km': double.tryParse(distanceController.text) ?? tripDistanceKm.value,
+        'toll_amount': routeCalculation.value?.totalTollAmount ?? 0.0,
+        'toll_count': routeCalculation.value?.tollCount ?? 0,
         'trip_date': "${selectedDate.value.year}-${selectedDate.value.month.toString().padLeft(2, '0')}-${selectedDate.value.day.toString().padLeft(2, '0')}",
         'duration_days': int.tryParse(selectedDuration.value.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1,
         'vehicle_type': selectedVehicleTypeId.value ?? 1,
@@ -623,6 +703,14 @@ class LeadController extends GetxController {
   }
 
   Future<bool> convertToTrip(String leadId) async {
+    final existingLead = leads.firstWhereOrNull((l) => l.id == leadId);
+    final details = selectedLeadDetails.value;
+    final currentStatus = (details?['status'] ?? existingLead?.status ?? '').toString().toLowerCase();
+    if (currentStatus == 'converted') {
+      CustomSnackbar.showWarning('This lead is already converted to a trip');
+      return false;
+    }
+
     isLoading.value = true;
     try {
       final response = await _apiClient.post(AppConstants.convertLeadToTripUrl(leadId));

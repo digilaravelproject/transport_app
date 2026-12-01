@@ -642,5 +642,8 @@
   "gps_system": "GPS System",
   "gps_device_id": "GPS Device ID",
   "gps_device_id_hint": "e.g. GPS-DEV-10001",
-  "gps_status": "GPS Status"
+  "gps_status": "GPS Status",
+  "refer_and_earn": "Refer & Earn",
+  "wallet": "Wallet",
+  "reward_wallet": "Reward Wallet"
 }

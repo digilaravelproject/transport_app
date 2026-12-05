@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import '../../../core/services/network/api_client.dart';
 import '../../../core/services/network/multipart.dart';
 import '../../../core/utils/custom_snackbar.dart';
@@ -337,6 +338,88 @@ class CorporateController extends GetxController {
         return true;
       } else {
         CustomSnackbar.showError(response.message ?? AppTextConstants.failedToCreateContract.tr);
+        return false;
+      }
+    } catch (e) {
+      CustomSnackbar.showError('An error occurred: $e');
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<bool> updateVendor(String id, CorporateContractRequestModel request, {bool clearEndDate = false}) async {
+    try {
+      isLoading.value = true;
+      final payload = request.toJson();
+      if (clearEndDate && !payload.containsKey('end_date')) {
+        payload['end_date'] = null;
+      }
+      final response = await _repository.updateVendor(id, payload);
+
+      if (response.isSuccess) {
+        CustomSnackbar.showSuccess(
+          response.message.isNotEmpty ? response.message : AppTextConstants.updatedSuccessfully.tr,
+        );
+        await loadVendors(isRefresh: true);
+        return true;
+      } else {
+        CustomSnackbar.showError(
+          response.message.isNotEmpty ? response.message : 'Failed to update vendor',
+        );
+        return false;
+      }
+    } catch (e) {
+      CustomSnackbar.showError('An error occurred: $e');
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<bool> extendVendorDate(CompanyModel company, String newEndDate) async {
+    try {
+      isLoading.value = true;
+      final int? parsedVehicleType = int.tryParse(company.vehicleType ?? '');
+      final Map<String, dynamic> payload = {
+        'end_date': newEndDate,
+        'vendor_name': company.name,
+        if (company.contractName != null && company.contractName!.isNotEmpty)
+          'contract_name': company.contractName,
+        if (company.phone != null && company.phone!.isNotEmpty)
+          'contact_number': company.phone,
+        if (company.startDate != null)
+          'start_date': DateFormat('yyyy-MM-dd').format(company.startDate!),
+        if (company.dutyType != null && company.dutyType!.isNotEmpty)
+          'duty_type': company.dutyType,
+        if (parsedVehicleType != null && parsedVehicleType > 0)
+          'vehicle_type': parsedVehicleType,
+        if (company.quantity > 0) 'quantity': company.quantity,
+        'monthly_amount': company.monthlyAmount,
+        if (company.notes != null) 'notes': company.notes,
+      };
+
+      final response = await _repository.updateVendor(company.id, payload);
+
+      if (response.isSuccess) {
+        final parsedDate = DateTime.tryParse(newEndDate);
+        final index = _companies.indexWhere((c) => c.id == company.id);
+        if (index != -1 && parsedDate != null) {
+          _companies[index] = _companies[index].copyWith(endDate: parsedDate);
+          _companies.refresh();
+        }
+        if (selectedVendor.value?.id == company.id && parsedDate != null) {
+          selectedVendor.value = selectedVendor.value!.copyWith(endDate: parsedDate);
+        }
+        CustomSnackbar.showSuccess(
+          response.message.isNotEmpty ? response.message : 'End date extended to $newEndDate',
+        );
+        loadVendors(isRefresh: true);
+        return true;
+      } else {
+        CustomSnackbar.showError(
+          response.message.isNotEmpty ? response.message : 'Failed to extend date',
+        );
         return false;
       }
     } catch (e) {

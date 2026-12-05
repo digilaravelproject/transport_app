@@ -47,9 +47,32 @@ class LeadController extends GetxController {
   final destinationController = TextEditingController();
   final distanceController = TextEditingController();
   
+  static const List<String> tripTypes = [
+    'Local Trip',
+    'Outstation Trip',
+    'One Way Trip',
+    'Round Trip',
+    'Airport Transfer',
+    'Railway Station Transfer',
+    'Sightseeing Trip',
+    'Multi-City Trip',
+    'Corporate Trip',
+    'Tour Package',
+    'Weekend Trip',
+    'Custom Trip',
+  ];
+
+  static String normalizeTripType(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return tripTypes.first;
+    if (trimmed == 'One Way') return 'One Way Trip';
+    if (tripTypes.contains(trimmed)) return trimmed;
+    return trimmed;
+  }
+
   final selectedDate = DateTime.now().obs;
   final selectedDuration = '1 Day'.obs;
-  final selectedTripType = 'One Way'.obs;
+  final selectedTripType = tripTypes.first.obs;
   final selectedVehicleType = ''.obs;
   final selectedVehicleTypeId = Rxn<int>();
   final vehicleCount = 1.obs;
@@ -385,7 +408,7 @@ class LeadController extends GetxController {
     distanceController.clear();
     selectedDate.value = DateTime.now();
     selectedDuration.value = '1 Day';
-    selectedTripType.value = 'One Way';
+    selectedTripType.value = tripTypes.first;
     selectedVehicleType.value = '';
     selectedVehicleTypeId.value = null;
     vehicleCount.value = 1;
@@ -482,7 +505,7 @@ class LeadController extends GetxController {
     advancePaymentController.text = lead.advancePayment.toString();
     selectedDate.value = lead.date;
     selectedDuration.value = lead.duration;
-    selectedTripType.value = lead.tripType ?? 'One Way';
+    selectedTripType.value = normalizeTripType(lead.tripType);
     if (lead.distanceKm != null && lead.distanceKm! > 0) {
       tripDistanceKm.value = lead.distanceKm!;
       distanceController.text = lead.distanceKm!.toStringAsFixed(1);

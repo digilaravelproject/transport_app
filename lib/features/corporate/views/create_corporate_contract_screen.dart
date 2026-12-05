@@ -15,6 +15,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/vehicle_type_dropdown.dart';
 import '../controllers/corporate_controller.dart';
 import '../../../core/constants/app_text_constants.dart';
+import '../domain/models/company_model.dart';
 import '../domain/models/corporate_contract_request_model.dart';
 
 class CreateCorporateContractScreen extends StatefulWidget {
@@ -42,6 +43,68 @@ class _CreateCorporateContractScreenState extends State<CreateCorporateContractS
   final vehicleTypeError = Rxn<String>();
 
   String _dutyType = AppTextConstants.dailyCommute.tr;
+  CompanyModel? _editVendor;
+  bool get _isEdit => _editVendor != null;
+
+  List<String> get _dutyTypes {
+    final defaults = [
+      AppTextConstants.dailyCommute.tr,
+      AppTextConstants.eventTransfer.tr,
+      AppTextConstants.customRoute.tr,
+      AppTextConstants.schoolDuty.tr,
+    ];
+    if (_dutyType.isNotEmpty && !defaults.contains(_dutyType)) {
+      return [_dutyType, ...defaults];
+    }
+    return defaults;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _editVendor = Get.arguments is CompanyModel ? Get.arguments as CompanyModel : null;
+    if (_isEdit) {
+      _prefillVendor(_editVendor!);
+    }
+  }
+
+  void _prefillVendor(CompanyModel vendor) {
+    _vendorNameController.text = vendor.name;
+    _contractNameController.text = vendor.contractName ?? vendor.contactPerson ?? '';
+
+    String phone = (vendor.phone ?? '').replaceAll(' ', '');
+    if (phone.startsWith('+91')) {
+      controller.selectedCountryCode.value = '+91';
+      phone = phone.substring(3);
+    } else if (phone.startsWith('91') && phone.length > 10) {
+      controller.selectedCountryCode.value = '+91';
+      phone = phone.substring(2);
+    } else if (phone.startsWith('+') && phone.length > 10) {
+      final splitIndex = phone.length - 10;
+      controller.selectedCountryCode.value = phone.substring(0, splitIndex);
+      phone = phone.substring(splitIndex);
+    }
+    _contractNumberController.text = phone;
+
+    if (vendor.startDate != null) {
+      _startDateController.text = DateFormat('yyyy-MM-dd').format(vendor.startDate!);
+    }
+    if (vendor.endDate != null) {
+      _endDateController.text = DateFormat('yyyy-MM-dd').format(vendor.endDate!);
+    }
+    if (vendor.dutyType != null && vendor.dutyType!.trim().isNotEmpty) {
+      _dutyType = vendor.dutyType!.trim();
+    }
+    selectedVehicleTypeId.value = int.tryParse(vendor.vehicleType ?? '');
+    selectedVehicleType.value = vendor.vehicleTypeName ?? '';
+    _quantityController.text = vendor.quantity > 0 ? vendor.quantity.toString() : '';
+    if (vendor.monthlyAmount > 0) {
+      _monthlyAmountController.text = vendor.monthlyAmount.truncateToDouble() == vendor.monthlyAmount
+          ? vendor.monthlyAmount.toInt().toString()
+          : vendor.monthlyAmount.toString();
+    }
+    _notesController.text = vendor.notes ?? '';
+  }
 
   @override
   void dispose() {
@@ -56,10 +119,11 @@ class _CreateCorporateContractScreenState extends State<CreateCorporateContractS
     super.dispose();
   }
 
-  Future<void> _selectDate(BuildContext context, TextEditingController controller) async {
+  Future<void> _selectDate(BuildContext context, TextEditingController dateController) async {
+    final DateTime initial = DateTime.tryParse(dateController.text.trim()) ?? DateTime.now();
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
       builder: (context, child) {
@@ -77,7 +141,7 @@ class _CreateCorporateContractScreenState extends State<CreateCorporateContractS
     );
     if (picked != null) {
       setState(() {
-        controller.text = DateFormat('yyyy-MM-dd').format(picked);
+        dateController.text = DateFormat('yyyy-MM-dd').format(picked);
       });
       // Clear error if dates are being selected
       _formKey.currentState?.validate();
@@ -95,20 +159,23 @@ class _CreateCorporateContractScreenState extends State<CreateCorporateContractS
         return;
       }
 
-      // Logical validation for dates
-      final startDate = DateFormat('yyyy-MM-dd').parse(_startDateController.text);
-      final endDate = DateFormat('yyyy-MM-dd').parse(_endDateController.text);
-      if (endDate.isBefore(startDate)) {
-        CustomSnackbar.showError(AppTextConstants.endDateBeforeStartDateError.tr);
-        return;
+      // Logical validation for dates (only validate end date if provided)
+      final startDate = DateFormat('yyyy-MM-dd').parse(_startDateController.text.trim());
+      final endDateText = _endDateController.text.trim();
+      if (endDateText.isNotEmpty) {
+        final endDate = DateFormat('yyyy-MM-dd').parse(endDateText);
+        if (endDate.isBefore(startDate)) {
+          CustomSnackbar.showError(AppTextConstants.endDateBeforeStartDateError.tr);
+          return;
+        }
       }
 
       final request = CorporateContractRequestModel(
         name: _contractNameController.text.trim(),
         vendorName: _vendorNameController.text.trim(),
         contractNumber: _contractNumberController.text.trim(),
-        startDate: _startDateController.text,
-        endDate: _endDateController.text,
+        startDate: _startDateController.text.trim(),
+        endDate: endDateText.isNotEmpty ? endDateText : null,
         dutyType: _dutyType,
         vehicleType: selectedVehicleTypeId.value ?? 0,
         quantity: int.tryParse(_quantityController.text) ?? 0,
@@ -116,9 +183,15 @@ class _CreateCorporateContractScreenState extends State<CreateCorporateContractS
         notes: _notesController.text.trim(),
       );
 
-      final success = await controller.createContract(request);
+      final success = _isEdit
+          ? await controller.updateVendor(
+              _editVendor!.id,
+              request,
+              clearEndDate: endDateText.isEmpty,
+            )
+          : await controller.createContract(request);
       if (success) {
-        Get.back();
+        Get.back(result: true);
       }
     }
   }
@@ -127,7 +200,9 @@ class _CreateCorporateContractScreenState extends State<CreateCorporateContractS
   Widget build(BuildContext context) {
     return AppScaffold(
       appBar: AppHeader(
-        title: AppTextConstants.createVendor.tr,
+        title: _isEdit
+            ? '${AppTextConstants.edit.tr} ${AppTextConstants.vendor.tr}'
+            : AppTextConstants.createVendor.tr,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -198,14 +273,23 @@ class _CreateCorporateContractScreenState extends State<CreateCorporateContractS
                             icon: Icons.event_rounded,
                             readOnly: true,
                             onTap: () => _selectDate(context, _endDateController),
-                            isRequired: true,
-                            validator: (value) => (value == null || value.isEmpty) ? AppTextConstants.required.tr : null,
+                            isRequired: false,
+                            suffixIcon: _endDateController.text.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textColorHint),
+                                    onPressed: () {
+                                      setState(() {
+                                        _endDateController.clear();
+                                      });
+                                    },
+                                  )
+                                : null,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
-                    _buildDropdown(AppTextConstants.dutyType.tr, _dutyType, [AppTextConstants.dailyCommute.tr, AppTextConstants.eventTransfer.tr, AppTextConstants.customRoute.tr, AppTextConstants.schoolDuty.tr], (val) => setState(() => _dutyType = val!)),
+                    _buildDropdown(AppTextConstants.dutyType.tr, _dutyType, _dutyTypes, (val) => setState(() => _dutyType = val!)),
                     const SizedBox(height: 8),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,7 +351,9 @@ class _CreateCorporateContractScreenState extends State<CreateCorporateContractS
               ),
               const SizedBox(height: 32),
               Obx(() => AppButton(
-                text: AppTextConstants.saveVendor.tr,
+                text: _isEdit
+                    ? '${AppTextConstants.update.tr} ${AppTextConstants.vendor.tr}'
+                    : AppTextConstants.saveVendor.tr,
                 isLoading: controller.isLoading.value,
                 onPressed: _saveContract,
               )),

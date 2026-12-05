@@ -79,7 +79,7 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
     controller.advancePaymentController.text = lead.advancePayment.toString();
     controller.selectedDate.value = lead.date;
     controller.selectedDuration.value = lead.duration;
-    controller.selectedTripType.value = lead.tripType ?? 'One Way';
+    controller.selectedTripType.value = LeadController.normalizeTripType(lead.tripType);
     if (lead.distanceKm != null && lead.distanceKm! > 0) {
       controller.tripDistanceKm.value = lead.distanceKm!;
       controller.distanceController.text = lead.distanceKm!.toStringAsFixed(1);
@@ -222,7 +222,7 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
                           child: _DropdownField(
                             label: 'Trip Type',
                             value: controller.selectedTripType,
-                            items: const ['One Way', 'Round Trip'],
+                            items: LeadController.tripTypes,
                             onChanged: (val) {
                               if (val != null) {
                                 controller.setTripType(val);
@@ -464,7 +464,7 @@ class _CreateLeadScreenState extends State<CreateLeadScreen> {
                                       icon: Iconsax.routing,
                                       label: 'Distance',
                                       value: displayDistance,
-                                      subtext: isRoundTrip ? 'Round Trip' : 'One Way',
+                                      subtext: controller.selectedTripType.value,
                                     ),
                                   ),
                                   Container(width: 1, height: 28, color: AppColors.slate200),
@@ -1010,7 +1010,13 @@ class _DropdownField extends StatelessWidget {
                 items: items.map((String item) {
                   return DropdownMenuItem<String>(
                     value: item,
-                    child: AppText(item, style: AppTextStyle.body, fontSize: 13),
+                    child: AppText(
+                      item,
+                      style: AppTextStyle.body,
+                      fontSize: 13,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   );
                 }).toList(),
               ),

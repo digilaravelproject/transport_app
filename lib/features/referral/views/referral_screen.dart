@@ -52,7 +52,7 @@ class ReferralScreen extends StatelessWidget {
           ),
         ],
       ),
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: AppColors.textColorPrimary,
       snackPosition: SnackPosition.BOTTOM,
       borderRadius: 12,
       margin: const EdgeInsets.all(16),
@@ -90,9 +90,11 @@ class ReferralScreen extends StatelessWidget {
 
   void _shareViaSystem(String code) {
     HapticFeedback.lightImpact();
-    Share.share(
-      _getShareMessage(code),
-      subject: 'Invite to DigiEmperor Transport App',
+    SharePlus.instance.share(
+      ShareParams(
+        text: _getShareMessage(code),
+        subject: 'Invite to DigiEmperor Transport App',
+      ),
     );
   }
 
@@ -115,31 +117,43 @@ class ReferralScreen extends StatelessWidget {
     final lang = Get.find<LocalizationController>().currentLanguageCode;
     final Map<String, Map<String, String>> dict = {
       'en_US': {
-        'page_title': 'Refer & Earn',
         'faqs': 'FAQs',
-        'banner_headline': 'Earn up to 100% reward coins\nper partner you invite',
+        'hero_title': 'Refer friends.\nEarn 100% Coins.',
+        'hero_sub': 'Invite partners & earn instant wallet coins',
+        'coin_value': '1 Coin = ₹1  •  Wallet:',
+        'coins_unit': 'Coins',
+        'code_label': 'YOUR REFERRAL CODE',
+        'tap_to_copy': 'Tap to copy & share with partners',
+        'copy_badge': 'COPY',
         'copied_toast': 'Referral code "$param" copied!',
-        'rewards_row_title': 'Referral Rewards',
-        'how_it_works': 'HOW IT WORKS?',
-        'tcs': 'T&Cs',
-        'card_title': 'Your friend buys a subscription',
-        'card_sub': '50% on 1st • 25% on 2nd • 25% on 3rd plan',
-        'you_earn': 'You earn',
-        'up_to_100': 'Up to 100%',
-        'whatsapp_btn': 'Invite via WhatsApp',
-        'refer_now_btn': 'Refer Now',
+        'ready_title': 'How Rewards Work?',
+        'ready_sub': 'Tap to view referral commission & rules',
+        'details': 'Details',
+        'whatsapp_cta': 'Start Referring on WhatsApp',
         // T&Cs Bottom Sheet
         'tc_sheet_title': 'Terms and Conditions',
-        'tc_1': 'First Purchase (50%): When your referred partner buys their 1st subscription plan, 50% of the plan amount is credited as coins to your wallet (e.g., ₹2,000 plan ➔ 1,000 Coins).',
-        'tc_2': 'Second Purchase (25%): When the same user renews or buys a plan for the 2nd time, 25% of that amount is credited to your wallet (e.g., ₹2,000 renewal ➔ 500 Coins).',
-        'tc_3': 'Third Purchase (25%): On their 3rd subscription renewal, another 25% is credited to your wallet (e.g., ₹2,000 renewal ➔ 500 Coins).',
-        'tc_4': 'Maximum Limit: Referral rewards apply strictly to the first 3 purchases per referred user. No rewards are earned after the 3rd purchase.',
-        'tc_5': 'Wallet & Coin Usage: 1 Reward Coin = ₹1 promotional value. Coins can be used for subscription discounts or claimed via manual payout in Reward Wallet.',
-        'tc_6': 'Fair Use Policy: Standard platform terms apply. Fake, self-referred, or duplicate accounts will be disqualified and rewards forfeited.',
+        'tc_1_title': '1st Subscription Purchase',
+        'tc_1_badge': '50% Coins',
+        'tc_1_desc': 'When your referred partner buys their 1st plan, 50% of the plan amount is credited to your wallet (e.g., ₹2,000 ➔ 1,000 Coins).',
+        'tc_2_title': '2nd Subscription Renewal',
+        'tc_2_badge': '25% Coins',
+        'tc_2_desc': 'When the same partner renews or buys a plan for the 2nd time, 25% of that amount is credited to your wallet (e.g., ₹2,000 ➔ 500 Coins).',
+        'tc_3_title': '3rd Subscription Renewal',
+        'tc_3_badge': '25% Coins',
+        'tc_3_desc': 'On their 3rd subscription renewal, another 25% of the plan amount is credited to your wallet (e.g., ₹2,000 ➔ 500 Coins).',
+        'tc_4_title': 'Maximum Reward Limit',
+        'tc_4_badge': 'First 3 Plans',
+        'tc_4_desc': 'Referral rewards apply strictly to the first 3 purchases per referred user. No rewards are given after the 3rd purchase.',
+        'tc_5_title': 'Wallet & Coin Value',
+        'tc_5_badge': '1 Coin = ₹1',
+        'tc_5_desc': 'Earned coins can be redeemed for 100% subscription discounts or claimed via manual UPI/Bank payout in Reward Wallet.',
+        'tc_6_title': 'Fair Use Policy',
+        'tc_6_badge': 'Guidelines',
+        'tc_6_desc': 'Standard platform terms apply. Self-referral, fake, or duplicate accounts will be disqualified and rewards forfeited.',
         // FAQs Bottom Sheet
         'faq_sheet_title': 'Frequently Asked Questions',
         'faq_q1': 'How do I refer a transporter or friend?',
-        'faq_a1': 'Tap "Refer Now" or "Invite via WhatsApp" to share your referral code. Ask your friend to register using your code.',
+        'faq_a1': 'Tap "Start Referring on WhatsApp" or the share icon to send your referral code. Ask your friend to register with your code.',
         'faq_q2': 'How much reward will I earn per referral?',
         'faq_a2': 'You earn 50% on their 1st subscription, 25% on their 2nd renewal, and 25% on their 3rd renewal — a total of 100% reward coins across 3 plans.',
         'faq_q3': 'Will I get rewards after the 3rd purchase?',
@@ -148,31 +162,43 @@ class ReferralScreen extends StatelessWidget {
         'faq_a4': 'All coins are credited directly to your Reward Wallet (1 Coin = ₹1). You can use them for subscription plans or request manual UPI/Bank payout.',
       },
       'hi_IN': {
-        'page_title': 'रेफर और कमाएं',
         'faqs': 'FAQs',
-        'banner_headline': 'हर रेफर पर कमाएं 100% तक\nरिवॉर्ड कॉइन्स',
+        'hero_title': 'दोस्तों को रेफर करें.\n100% कॉइन्स कमाएं.',
+        'hero_sub': 'पार्टनर्स को जोड़ें और तुरंत वॉलेट कॉइन्स पाएं',
+        'coin_value': '1 कॉइन = ₹1  •  वॉलेट:',
+        'coins_unit': 'कॉइन्स',
+        'code_label': 'आपका रेफरल कोड',
+        'tap_to_copy': 'कॉपी करने व शेयर करने के लिए टैप करें',
+        'copy_badge': 'कॉपी',
         'copied_toast': 'रेफरल कोड "$param" कॉपी हो गया!',
-        'rewards_row_title': 'रेफरल रिवॉर्ड्स',
-        'how_it_works': 'यह कैसे काम करता है?',
-        'tcs': 'नियम व शर्तें',
-        'card_title': 'दोस्त कोई सब्सक्रिप्शन प्लान लेगा',
-        'card_sub': '1st पर 50% • 2nd पर 25% • 3rd पर 25%',
-        'you_earn': 'आपकी कमाई',
-        'up_to_100': '100% तक',
-        'whatsapp_btn': 'व्हाट्सएप से इनवाइट करें',
-        'refer_now_btn': 'अभी रेफर करें',
+        'ready_title': 'रिवॉर्ड्स कैसे मिलते हैं?',
+        'ready_sub': 'रेफरल नियम और शर्तें देखने के लिए टैप करें',
+        'details': 'विवरण',
+        'whatsapp_cta': 'WhatsApp पर रेफर शुरू करें',
         // T&Cs Bottom Sheet
-        'tc_sheet_title': 'नियम और शर्तें (Terms & Conditions)',
-        'tc_1': 'पहली खरीद (50%): जब आपका रेफर किया हुआ व्यक्ति पहली बार कोई सब्सक्रिप्शन प्लान खरीदेगा, तो उस राशि का 50% कॉइन्स के रूप में आपके वॉलेट में जुड़ जाएगा (उदा. ₹2,000 प्लान ➔ 1,000 कॉइन्स)।',
-        'tc_2': 'दूसरी खरीद (25%): वही यूजर जब दूसरी बार प्लान रिन्यू या खरीदेगा, तो उस राशि का 25% आपके वॉलेट में क्रेडिट होगा (उदा. ₹2,000 रिन्यूअल ➔ 500 कॉइन्स)।',
-        'tc_3': 'तीसरी खरीद (25%): तीसरी बार सब्सक्रिप्शन रिन्यू करने पर भी 25% कॉइन्स आपके वॉलेट में जमा होंगे (उदा. ₹2,000 रिन्यूअल ➔ 500 कॉइन्स)।',
-        'tc_4': 'अधिकतम सीमा: यह लाभ प्रति यूजर केवल पहले 3 प्लान तक सीमित है। 3rd purchase के बाद आगे कोई रिवॉर्ड नहीं मिलेगा।',
-        'tc_5': 'वॉलेट उपयोग: 1 रिवॉर्ड कॉइन = ₹1 के बराबर होता है। आप इन्हें सब्सक्रिप्शन छूट या मैन्युअल बैंक/UPI पेआउट में इस्तेमाल कर सकते हैं।',
-        'tc_6': 'निष्पक्ष उपयोग नीति: किसी भी फर्जी या डुप्लिकेट अकाउंट की स्थिति में रेफरल रिवॉर्ड रद्द किया जा सकता है।',
+        'tc_sheet_title': 'नियम और शर्तें',
+        'tc_1_title': 'पहला सब्सक्रिप्शन प्लान',
+        'tc_1_badge': '50% कॉइन्स',
+        'tc_1_desc': 'जब आपका रेफर किया हुआ व्यक्ति पहली बार कोई प्लान खरीदेगा, तो राशि का 50% आपके वॉलेट में जुड़ जाएगा (उदा. ₹2,000 ➔ 1,000 कॉइन्स)।',
+        'tc_2_title': 'दूसरा सब्सक्रिप्शन रिन्यूअल',
+        'tc_2_badge': '25% कॉइन्स',
+        'tc_2_desc': 'वही यूजर जब दूसरी बार प्लान रिन्यू या खरीदेगा, तो उस राशि का 25% आपके वॉलेट में क्रेडिट होगा (उदा. ₹2,000 ➔ 500 कॉइन्स)।',
+        'tc_3_title': 'तीसरा सब्सक्रिप्शन रिन्यूअल',
+        'tc_3_badge': '25% कॉइन्स',
+        'tc_3_desc': 'तीसरी बार सब्सक्रिप्शन रिन्यू करने पर भी 25% कॉइन्स आपके वॉलेट में जमा होंगे (उदा. ₹2,000 ➔ 500 कॉइन्स)।',
+        'tc_4_title': 'अधिकतम रिवॉर्ड सीमा',
+        'tc_4_badge': 'पहले 3 प्लान',
+        'tc_4_desc': 'यह लाभ प्रति यूजर केवल पहले 3 प्लान तक सीमित है। 3rd purchase के बाद आगे कोई रिवॉर्ड नहीं मिलेगा।',
+        'tc_5_title': 'वॉलेट और कॉइन मूल्य',
+        'tc_5_badge': '1 कॉइन = ₹1',
+        'tc_5_desc': 'मिले हुए कॉइन्स को आप सब्सक्रिप्शन छूट या मैन्युअल बैंक/UPI पेआउट में इस्तेमाल कर सकते हैं।',
+        'tc_6_title': 'निष्पक्ष उपयोग नीति',
+        'tc_6_badge': 'नियम',
+        'tc_6_desc': 'किसी भी फर्जी, सेल्फ-रेफरल या डुप्लिकेट अकाउंट की स्थिति में रेफरल रिवॉर्ड रद्द किया जा सकता है।',
         // FAQs Bottom Sheet
         'faq_sheet_title': 'अक्सर पूछे जाने वाले सवाल (FAQs)',
         'faq_q1': 'मैं अपने दोस्त को रेफर कैसे करूँ?',
-        'faq_a1': 'नीचे दिए "अभी रेफर करें" या "व्हाट्सएप से इनवाइट करें" बटन पर टैप करके अपना कोड शेयर करें।',
+        'faq_a1': 'नीचे दिए "WhatsApp पर रेफर शुरू करें" या शेयर बटन पर टैप करके अपना कोड शेयर करें।',
         'faq_q2': 'मुझे हर रेफरल पर कितना रिवॉर्ड मिलेगा?',
         'faq_a2': 'पहली खरीद पर 50%, दूसरी पर 25% और तीसरी पर 25% — यानी पहले 3 प्लान पर कुल 100% तक रिवॉर्ड कॉइन्स मिलेंगे।',
         'faq_q3': 'क्या तीसरी खरीद के बाद भी कमीशन मिलेगा?',
@@ -181,31 +207,43 @@ class ReferralScreen extends StatelessWidget {
         'faq_a4': 'सभी कॉइन्स आपके Reward Wallet में जमा होते हैं (1 कॉइन = ₹1), जिन्हें आप प्लान खरीदने या पेआउट क्लेम में उपयोग कर सकते हैं।',
       },
       'mr_IN': {
-        'page_title': 'रेफर करा आणि कमवा',
         'faqs': 'FAQs',
-        'banner_headline': 'प्रत्येक रेफरलवर मिळवा 100% पर्यंत\nरिवॉर्ड कॉइन्स',
+        'hero_title': 'मित्रांना रेफर करा.\n100% कॉइन्स मिळवा.',
+        'hero_sub': 'पार्टनर्सना जोडा आणि थेट वॉलेट कॉइन्स मिळवा',
+        'coin_value': '1 कॉइन = ₹1  •  वॉलेट:',
+        'coins_unit': 'कॉइन्स',
+        'code_label': 'तुमचा रेफरल कोड',
+        'tap_to_copy': 'कॉपी व शेअर करण्यासाठी टॅप करा',
+        'copy_badge': 'कॉपी',
         'copied_toast': 'रेफरल कोड "$param" कॉपी झाला!',
-        'rewards_row_title': 'रेफरल रिवॉर्ड्स',
-        'how_it_works': 'हे कसे कार्य करते?',
-        'tcs': 'अटी व नियम',
-        'card_title': 'मित्र सबस्क्रिप्शन प्लॅन घेईल',
-        'card_sub': '1st वर 50% • 2nd वर 25% • 3rd वर 25%',
-        'you_earn': 'तुमची कमाई',
-        'up_to_100': '100% पर्यंत',
-        'whatsapp_btn': 'व्हॉट्सॲपवर शेअर करा',
-        'refer_now_btn': 'आता रेफर करा',
+        'ready_title': 'रिवॉर्ड्स कसे मिळतात?',
+        'ready_sub': 'रेफरल नियम व अटी पाहण्यासाठी टॅप करा',
+        'details': 'तपशील',
+        'whatsapp_cta': 'WhatsApp वर रेफर सुरू करा',
         // T&Cs Bottom Sheet
-        'tc_sheet_title': 'नियम आणि अटी (Terms & Conditions)',
-        'tc_1': 'पहिली खरेदी (50%): तुमच्या मित्राने पहिल्यांदा सबस्क्रिप्शन प्लॅन घेतल्यास त्या रकमेच्या 50% कॉइन्स तुमच्या वॉलेटमध्ये जमा होतील.',
-        'tc_2': 'दुसरी खरेदी (25%): त्याच युझरने दुसऱ्यांदा प्लॅन रिन्यू केल्यास 25% रक्कम तुमच्या वॉलेटमध्ये जमा होईल.',
-        'tc_3': 'तिसरी खरेदी (25%): तिसऱ्यांदा सबस्क्रिप्शन घेतल्यावरही 25% रक्कम थेट वॉलेटमध्ये जमा होईल.',
-        'tc_4': 'कमाल मर्यादा: हा लाभ केवळ पहिल्या 3 खरेदींपुरता मर्यादित आहे. तिसऱ्या खरेदीनंतर कोणतेही कमिशन मिळणार नाही.',
-        'tc_5': 'वॉलेट वापर: 1 रिवॉर्ड कॉइन = ₹1 मूल्य. कॉइन्सचा वापर प्लॅनवर सवलत किंवा मॅन्युअल पेआउटसाठी करता येईल.',
-        'tc_6': 'योग्य वापर धोरण: बनावट किंवा डुप्लिकेट खात्यांवर रिवॉर्ड रद्द केले जातील.',
+        'tc_sheet_title': 'नियम आणि अटी',
+        'tc_1_title': 'पहिली सबस्क्रिप्शन खरेदी',
+        'tc_1_badge': '50% कॉइन्स',
+        'tc_1_desc': 'तुमच्या मित्राने पहिल्यांदा सबस्क्रिप्शन प्लॅन घेतल्यास त्या रकमेच्या 50% कॉइन्स तुमच्या वॉलेटमध्ये जमा होतील.',
+        'tc_2_title': 'दुसरा सबस्क्रिप्शन रिन्युअल',
+        'tc_2_badge': '25% कॉइन्स',
+        'tc_2_desc': 'त्याच युझरने दुसऱ्यांदा प्लॅन रिन्यू केल्यास 25% रक्कम तुमच्या वॉलेटमध्ये जमा होईल.',
+        'tc_3_title': 'तिसरा सबस्क्रिप्शन रिन्युअल',
+        'tc_3_badge': '25% कॉइन्स',
+        'tc_3_desc': 'तिसऱ्यांदा सबस्क्रिप्शन घेतल्यावरही 25% रक्कम थेट तुमच्या वॉलेटमध्ये जमा होईल.',
+        'tc_4_title': 'कमाल मर्यादा',
+        'tc_4_badge': 'पहिले 3 प्लॅन',
+        'tc_4_desc': 'हा लाभ केवळ पहिल्या 3 खरेदींपुरता मर्यादित आहे. तिसऱ्या खरेदीनंतर कोणतेही कमिशन मिळणार नाही.',
+        'tc_5_title': 'वॉलेट आणि कॉइन मूल्य',
+        'tc_5_badge': '1 कॉइन = ₹1',
+        'tc_5_desc': 'कॉइन्सचा वापर प्लॅनवर सवलत किंवा मॅन्युअल UPI/बँक पेआउटसाठी करता येईल.',
+        'tc_6_title': 'योग्य वापर धोरण',
+        'tc_6_badge': 'धोरण',
+        'tc_6_desc': 'बनावट किंवा डुप्लिकेट खात्यांवर रेफरल रिवॉर्ड रद्द केले जातील.',
         // FAQs Bottom Sheet
         'faq_sheet_title': 'वारंवार विचारले जाणारे प्रश्न (FAQs)',
         'faq_q1': 'मी मित्राला रेफर कसे करू?',
-        'faq_a1': '"आता रेफर करा" किंवा "व्हॉट्सॲपवर शेअर करा" वर क्लिक करून तुमचा कोड पाठवा.',
+        'faq_a1': '"WhatsApp वर रेफर सुरू करा" किंवा शेअर बटणावर क्लिक करून तुमचा कोड पाठवा.',
         'faq_q2': 'मला प्रत्येक रेफरलवर किती कॉइन्स मिळतील?',
         'faq_a2': 'पहिल्या खरेदीवर 50%, दुसऱ्यावर 25% आणि तिसऱ्यावर 25% असे एकूण 100% पर्यंत रिवॉर्ड मिळेल.',
         'faq_q3': 'तिसऱ्या खरेदीनंतर पुढे रिवॉर्ड मिळेल का?',
@@ -214,31 +252,43 @@ class ReferralScreen extends StatelessWidget {
         'faq_a4': 'सर्व कॉइन्स तुमच्या Reward Wallet मध्ये जमा होतात आणि प्लॅन किंवा मॅन्युअल पेआउटसाठी वापरता येतात.',
       },
       'gu_IN': {
-        'page_title': 'રેફર કરો અને કમાઓ',
         'faqs': 'FAQs',
-        'banner_headline': 'દરેક રેફરલ પર મેળવો 100% સુધી\nરિવોર્ડ કોઇન્સ',
+        'hero_title': 'મિત્રોને રેફર કરો.\n100% કોઇન્સ કમાઓ.',
+        'hero_sub': 'પાર્ટનર્સને જોડો અને તરત વૉલેટ કોઇન્સ મેળવો',
+        'coin_value': '1 કોઇન = ₹1  •  વૉલેટ:',
+        'coins_unit': 'કોઇન્સ',
+        'code_label': 'તમારો રેફરલ કોડ',
+        'tap_to_copy': 'કોપી અને શેર કરવા માટે ટેપ કરો',
+        'copy_badge': 'કોપી',
         'copied_toast': 'રેફરલ કોડ "$param" કોપી થયો!',
-        'rewards_row_title': 'રેફરલ રિવોર્ડ્સ',
-        'how_it_works': 'આ કેવી રીતે કામ કરે છે?',
-        'tcs': 'નિયમો અને શરતો',
-        'card_title': 'મિત્ર સબસ્ક્રિપ્શન પ્લાન લેશે',
-        'card_sub': '1st પર 50% • 2nd પર 25% • 3rd પર 25%',
-        'you_earn': 'તમારી કમાણી',
-        'up_to_100': '100% સુધી',
-        'whatsapp_btn': 'વ્હોટ્સએપ દ્વારા આમંત્રણ આપો',
-        'refer_now_btn': 'હવે રેફર કરો',
+        'ready_title': 'રિવોર્ડ્સ કેવી રીતે મળે છે?',
+        'ready_sub': 'રેફરલ નિયમો અને શરતો જોવા માટે ટેપ કરો',
+        'details': 'વિગતો',
+        'whatsapp_cta': 'WhatsApp પર રેફર શરૂ કરો',
         // T&Cs Bottom Sheet
-        'tc_sheet_title': 'નિયમો અને શરતો (Terms & Conditions)',
-        'tc_1': 'પ્રથમ ખરીદી (50%): તમારા મિત્ર દ્વારા પ્રથમ વખત સબસ્ક્રિપ્શન ખરીદવા પર રકમના 50% કોઇન્સ તમારા વૉલેટમાં જમા થશે.',
-        'tc_2': 'બીજી ખરીદી (25%): તે જ યુઝર બીજી વખત પ્લાન રિન્યુ કરે ત્યારે 25% રકમ તમારા વૉલેટમાં જમા થશે.',
-        'tc_3': 'ત્રીજી ખરીદી (25%): ત્રીજી વખત સબસ્ક્રિપ્શન લેવા પર પણ 25% રકમ તમારા વૉલેટમાં જમા થશે.',
-        'tc_4': 'મહત્તમ મર્યાદા: આ લાભ પ્રતિ યુઝર પ્રથમ 3 ખરીદી માટે જ છે. ત્રીજી ખરીદી પછી કોઈ કમિશન મળશે નહીં.',
-        'tc_5': 'વૉલેટ ઉપયોગ: 1 રિવોર્ડ કોઇન = ₹1 મૂલ્ય. તેનો ઉપયોગ પ્લાન ડિસ્કાઉન્ટ અથવા મેન્યુઅલ પેઆઉટ માટે કરી શકાય છે.',
-        'tc_6': 'યોગ્ય ઉપયોગ નીતિ: નકલી અથવા ડુપ્લિકેટ એકાઉન્ટ જણાશે તો રિવોર્ડ રદ કરવામાં આવશે.',
+        'tc_sheet_title': 'નિયમો અને શરતો',
+        'tc_1_title': 'પ્રથમ સબસ્ક્રિપ્શન ખરીદી',
+        'tc_1_badge': '50% કોઇન્સ',
+        'tc_1_desc': 'તમારા મિત્ર દ્વારા પ્રથમ વખત સબસ્ક્રિપ્શન ખરીદવા પર રકમના 50% કોઇન્સ તમારા વૉલેટમાં જમા થશે.',
+        'tc_2_title': 'બીજું સબસ્ક્રિપ્શન રિન્યુઅલ',
+        'tc_2_badge': '25% કોઇન્સ',
+        'tc_2_desc': 'તે જ યુઝર બીજી વખત પ્લાન રિન્યુ કરે ત્યારે 25% રકમ તમારા વૉલેટમાં જમા થશે.',
+        'tc_3_title': 'ત્રીજું સબસ્ક્રિપ્શન રિન્યુઅલ',
+        'tc_3_badge': '25% કોઇન્સ',
+        'tc_3_desc': 'ત્રીજી વખત સબસ્ક્રિપ્શન લેવા પર પણ 25% રકમ તમારા વૉલેટમાં જમા થશે.',
+        'tc_4_title': 'મહત્તમ મર્યાદા',
+        'tc_4_badge': 'પ્રથમ 3 પ્લાન',
+        'tc_4_desc': 'આ લાભ પ્રતિ યુઝર પ્રથમ 3 ખરીદી માટે જ છે. ત્રીજી ખરીદી પછી કોઈ કમિશન મળશે નહીં.',
+        'tc_5_title': 'વૉલેટ અને કોઇન મૂલ્ય',
+        'tc_5_badge': '1 કોઇન = ₹1',
+        'tc_5_desc': 'મળેલા કોઇન્સનો ઉપયોગ પ્લાન ડિસ્કાઉન્ટ અથવા મેન્યુઅલ UPI/બેંક પેઆઉટ માટે કરી શકાય છે.',
+        'tc_6_title': 'યોગ્ય ઉપયોગ નીતિ',
+        'tc_6_badge': 'નિયમ',
+        'tc_6_desc': 'નકલી અથવા ડુપ્લિકેટ એકાઉન્ટ જણાશે તો રિવોર્ડ રદ કરવામાં આવશે.',
         // FAQs Bottom Sheet
         'faq_sheet_title': 'વારંવાર પૂછાતા પ્રશ્નો (FAQs)',
         'faq_q1': 'હું મિત્રને રેફર કેવી રીતે કરી શકું?',
-        'faq_a1': '"હવે રેફર કરો" અથવા "વ્હોટ્સએપ" બટન પર ટેપ કરીને તમારો રેફરલ કોડ શેર કરો.',
+        'faq_a1': '"WhatsApp પર રેફર શરૂ કરો" અથવા શેર બટન પર ટેપ કરીને તમારો રેફરલ કોડ શેર કરો.',
         'faq_q2': 'મને દરેક રેફરલ પર કેટલો લાભ મળશે?',
         'faq_a2': 'પ્રથમ ખરીદી પર 50%, બીજી પર 25% અને ત્રીજી પર 25% — એમ પ્રથમ 3 પ્લાન પર કુલ 100% સુધી કોઇન્સ મળશે.',
         'faq_q3': 'શું ત્રીજી ખરીદી પછી કોઈ રિવોર્ડ મળશે?',
@@ -251,119 +301,220 @@ class ReferralScreen extends StatelessWidget {
     return dict[lang]?[key] ?? dict['en_US']?[key] ?? '';
   }
 
-  /// Opens a sleek bottom sheet with a floating close (×) button above top-right,
-  /// displaying all referral policy points cleanly instead of cluttering the main screen.
   void _showTermsBottomSheet() {
     final points = [
-      _getText('tc_1'),
-      _getText('tc_2'),
-      _getText('tc_3'),
-      _getText('tc_4'),
-      _getText('tc_5'),
-      _getText('tc_6'),
+      (
+        number: '1',
+        title: _getText('tc_1_title'),
+        badge: _getText('tc_1_badge'),
+        desc: _getText('tc_1_desc'),
+        color: const Color(0xFF059669),
+      ),
+      (
+        number: '2',
+        title: _getText('tc_2_title'),
+        badge: _getText('tc_2_badge'),
+        desc: _getText('tc_2_desc'),
+        color: const Color(0xFF2563EB),
+      ),
+      (
+        number: '3',
+        title: _getText('tc_3_title'),
+        badge: _getText('tc_3_badge'),
+        desc: _getText('tc_3_desc'),
+        color: const Color(0xFFD97706),
+      ),
+      (
+        number: '4',
+        title: _getText('tc_4_title'),
+        badge: _getText('tc_4_badge'),
+        desc: _getText('tc_4_desc'),
+        color: const Color(0xFFDC2626),
+      ),
+      (
+        number: '5',
+        title: _getText('tc_5_title'),
+        badge: _getText('tc_5_badge'),
+        desc: _getText('tc_5_desc'),
+        color: const Color(0xFF7C3AED),
+      ),
+      (
+        number: '6',
+        title: _getText('tc_6_title'),
+        badge: _getText('tc_6_badge'),
+        desc: _getText('tc_6_desc'),
+        color: const Color(0xFF475569),
+      ),
     ];
 
     _openFloatingCloseBottomSheet(
       title: _getText('tc_sheet_title'),
+      headerIcon: Iconsax.shield_tick5,
+      headerIconColor: AppColors.primaryColor,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: points
-            .map(
-              (point) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+            .asMap()
+            .entries
+            .map((entry) {
+              final item = entry.value;
+              final isLast = entry.key == points.length - 1;
+              return Padding(
+                padding: EdgeInsets.only(bottom: isLast ? 4 : 10),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 6),
-                      child: Icon(
-                        Icons.circle,
-                        size: 5.5,
-                        color: Color(0xFF475569),
+                    Container(
+                      width: 19,
+                      height: 19,
+                      margin: const EdgeInsets.only(top: 1),
+                      decoration: BoxDecoration(
+                        color: item.color.withValues(alpha: 0.14),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        item.number,
+                        style: TextStyle(
+                          color: item.color,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        point,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: Color(0xFF334155),
-                          height: 1.48,
-                          fontWeight: FontWeight.w400,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  item.title,
+                                  style: const TextStyle(
+                                    fontSize: 12.8,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF0F172A),
+                                    height: 1.25,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: item.color.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  item.badge,
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: item.color,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            item.desc,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF475569),
+                              height: 1.38,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-            )
+              );
+            })
             .toList(),
       ),
     );
   }
 
-  /// Opens the FAQs bottom sheet from the top-right "FAQs" pill.
   void _showFaqsBottomSheet() {
     final faqs = [
-      (_getText('faq_q1'), _getText('faq_a1')),
-      (_getText('faq_q2'), _getText('faq_a2')),
-      (_getText('faq_q3'), _getText('faq_a3')),
-      (_getText('faq_q4'), _getText('faq_a4')),
+      (q: _getText('faq_q1'), a: _getText('faq_a1')),
+      (q: _getText('faq_q2'), a: _getText('faq_a2')),
+      (q: _getText('faq_q3'), a: _getText('faq_a3')),
+      (q: _getText('faq_q4'), a: _getText('faq_a4')),
     ];
 
     _openFloatingCloseBottomSheet(
       title: _getText('faq_sheet_title'),
+      headerIcon: Icons.help_rounded,
+      headerIconColor: AppColors.primaryColor,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: faqs
-            .map(
-              (faq) => Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: Column(
+            .asMap()
+            .entries
+            .map((entry) {
+              final isLast = entry.key == faqs.length - 1;
+              return Padding(
+                padding: EdgeInsets.only(bottom: isLast ? 4 : 11),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 6),
-                          child: Icon(
-                            Icons.circle,
-                            size: 5.5,
-                            color: Color(0xFF1E293B),
-                          ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      margin: const EdgeInsets.only(top: 1),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        'Q${entry.key + 1}',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryColor,
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            faq.$1,
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            entry.value.q,
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF0F172A),
-                              height: 1.35,
+                              height: 1.3,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 15.5),
-                      child: Text(
-                        faq.$2,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF475569),
-                          height: 1.45,
-                        ),
+                          const SizedBox(height: 2),
+                          Text(
+                            entry.value.a,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF475569),
+                              height: 1.38,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-            )
+              );
+            })
             .toList(),
       ),
     );
@@ -371,53 +522,52 @@ class ReferralScreen extends StatelessWidget {
 
   void _openFloatingCloseBottomSheet({
     required String title,
+    required IconData headerIcon,
+    required Color headerIconColor,
     required Widget content,
   }) {
     Get.bottomSheet(
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Floating circular close button right above the sheet
           Padding(
-            padding: const EdgeInsets.only(right: 16, bottom: 12),
+            padding: const EdgeInsets.only(right: 14, bottom: 10),
             child: Align(
               alignment: Alignment.centerRight,
               child: GestureDetector(
                 onTap: () => Get.back(),
                 child: Container(
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.16),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),
                   child: const Icon(
                     Icons.close_rounded,
                     color: Color(0xFF1E293B),
-                    size: 20,
+                    size: 18,
                   ),
                 ),
               ),
             ),
           ),
-
-          // Sheet body
           Flexible(
             child: Container(
               width: double.infinity,
               constraints: BoxConstraints(
-                maxHeight: Get.height * 0.72,
+                maxHeight: Get.height * 0.62,
               ),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
               ),
               child: SafeArea(
                 top: false,
@@ -425,12 +575,11 @@ class ReferralScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Drag handle
                     Center(
                       child: Container(
-                        width: 40,
-                        height: 4,
-                        margin: const EdgeInsets.only(top: 12, bottom: 16),
+                        width: 36,
+                        height: 3.5,
+                        margin: const EdgeInsets.only(top: 10, bottom: 10),
                         decoration: BoxDecoration(
                           color: const Color(0xFFE2E8F0),
                           borderRadius: BorderRadius.circular(2),
@@ -438,22 +587,37 @@ class ReferralScreen extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
-                          letterSpacing: -0.2,
-                        ),
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: Row(
+                        children: [
+                          Icon(
+                            headerIcon,
+                            color: headerIconColor,
+                            size: 19,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF0F172A),
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(18, 10, 18, 10),
+                      child: Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    ),
                     Flexible(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
                         child: content,
                       ),
                     ),
@@ -479,525 +643,583 @@ class ReferralScreen extends StatelessWidget {
         : Get.put(WalletController());
 
     return Obx(() {
-      // Re-triggers build on language switch
       final _ = localizationController.currentLanguageCode;
       final coins = walletController.coinBalance.value;
+      final double coinSize =
+          (MediaQuery.of(context).size.height * 0.23).clamp(155.0, 205.0);
 
-      return Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
-        appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
-          child: SafeArea(
-            bottom: false,
-            child: Container(
-              height: 60,
-              color: const Color(0xFFF8FAFC),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      color: Color(0xFF0F172A),
-                      size: 22,
-                    ),
-                    splashRadius: 22,
-                  ),
-                  const SizedBox(width: 2),
-                  Expanded(
-                    child: Text(
-                      _getText('page_title'),
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F172A),
-                        letterSpacing: -0.3,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const LanguageButton(compact: true),
-                  const SizedBox(width: 8),
-                  // FAQs pill button
-                  InkWell(
-                    onTap: _showFaqsBottomSheet,
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFCBD5E1)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.help_outline_rounded,
-                            size: 16,
-                            color: Color(0xFF1E293B),
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          body: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // ── 1. Warm Saffron Hero Area (Matches AppColors) ────
+                      Container(
+                        width: double.infinity,
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color(0xFFFED7AA),
+                              AppColors.primaryLight,
+                              Color(0xFFFFF7ED),
+                              Colors.white,
+                            ],
+                            stops: [0.0, 0.42, 0.78, 1.0],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
                           ),
-                          const SizedBox(width: 5),
-                          Text(
-                            _getText('faqs'),
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF1E293B),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ),
-            ),
-          ),
-        ),
-        body: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ── 1. Clean Hero Banner Card ──────────────────────────
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(14, 16, 16, 16),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFF2E6F67),
-                            Color(0xFF245952),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
                         ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF245952).withValues(alpha: 0.2),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          // Left illustration graphic
-                          const _BannerIllustration(),
-                          const SizedBox(width: 12),
+                        child: SafeArea(
+                          bottom: false,
+                          child: Column(
+                            children: [
+                              // Minimal Top Bar
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(8, 4, 14, 2),
+                                child: Row(
+                                  children: [
+                                    IconButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(),
+                                      icon: const Icon(
+                                        Icons.arrow_back_rounded,
+                                        color: AppColors.textColorPrimary,
+                                        size: 22,
+                                      ),
+                                      splashRadius: 22,
+                                    ),
+                                    const Spacer(),
+                                    const LanguageButton(compact: true),
+                                    const SizedBox(width: 8),
+                                    InkWell(
+                                      onTap: _showFaqsBottomSheet,
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.9),
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                          border: Border.all(
+                                            color: AppColors.primaryColor
+                                                .withValues(alpha: 0.2),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.headset_mic_outlined,
+                                              size: 15,
+                                              color: AppColors.textColorPrimary,
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Text(
+                                              _getText('faqs'),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w700,
+                                                color:
+                                                    AppColors.textColorPrimary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
 
-                          // Right headline + referral code copy pill
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  _getText('banner_headline'),
-                                  textAlign: TextAlign.right,
+                              // Bold Editorial Headline
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 24),
+                                child: Text(
+                                  _getText('hero_title'),
+                                  textAlign: TextAlign.center,
                                   style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.32,
+                                    fontSize: 27,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textColorPrimary,
+                                    height: 1.16,
+                                    letterSpacing: -0.6,
                                   ),
                                 ),
-                                const SizedBox(height: 12),
-                                Material(
-                                  color: Colors.transparent,
+                              ),
+                              const SizedBox(height: 8),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 24),
+                                child: Text(
+                                  _getText('hero_sub'),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textColorSecondary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+
+                              // Animated 3D Gold Coin + Avatars Hero
+                              _AnimatedGoldCoinHero(size: coinSize),
+                              const SizedBox(height: 6),
+
+                              // Coin Value + Live Wallet Pill
+                              InkWell(
+                                onTap: () =>
+                                    Get.toNamed(RouteHelper.getWalletRoute()),
+                                borderRadius: BorderRadius.circular(20),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryLight
+                                        .withValues(alpha: 0.75),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: AppColors.primaryColor
+                                          .withValues(alpha: 0.25),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const _GoldCoinIcon(size: 16),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '${_getText('coin_value')} $coins ${_getText('coins_unit')}',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF9A3412),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Icon(
+                                        Icons.chevron_right_rounded,
+                                        size: 16,
+                                        color: Color(0xFF9A3412),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+
+                              // Floating Referral Code Voucher Card
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                child: Material(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  elevation: 2,
+                                  shadowColor: AppColors.primaryColor
+                                      .withValues(alpha: 0.12),
                                   child: InkWell(
                                     onTap: () => _copyCode(referralCode),
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(16),
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 7,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16,
+                                        13,
+                                        14,
+                                        13,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.black.withValues(alpha: 0.22),
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(16),
                                         border: Border.all(
-                                          color: Colors.white.withValues(alpha: 0.14),
+                                          color: const Color(0xFFFED7AA),
                                         ),
                                       ),
                                       child: Row(
-                                        mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Text(
-                                            referralCode,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 1.1,
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  _getText('code_label'),
+                                                  style: const TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w700,
+                                                    color:
+                                                        AppColors.primaryColor,
+                                                    letterSpacing: 0.7,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 3),
+                                                Text(
+                                                  referralCode,
+                                                  style: const TextStyle(
+                                                    fontSize: 17,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: AppColors
+                                                        .textColorPrimary,
+                                                    letterSpacing: 1.2,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  _getText('tap_to_copy'),
+                                                  style: const TextStyle(
+                                                    fontSize: 11.5,
+                                                    color: AppColors
+                                                        .textColorSecondary,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          const SizedBox(width: 8),
-                                          const Icon(
-                                            Icons.copy_rounded,
-                                            color: Colors.white,
-                                            size: 15,
+                                          const SizedBox(width: 10),
+                                          // Tilted Mini Reward Voucher Tag
+                                          Transform.rotate(
+                                            angle: 0.08,
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 12,
+                                                vertical: 10,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                gradient: const LinearGradient(
+                                                  colors: [
+                                                    Color(0xFFFFF7ED),
+                                                    AppColors.primaryLight,
+                                                  ],
+                                                  begin: Alignment.topLeft,
+                                                  end: Alignment.bottomRight,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                border: Border.all(
+                                                  color:
+                                                      const Color(0xFFFDBA74),
+                                                ),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: AppColors
+                                                        .primaryColor
+                                                        .withValues(alpha: 0.1),
+                                                    blurRadius: 6,
+                                                    offset: const Offset(0, 3),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Icon(
+                                                    Icons.copy_rounded,
+                                                    size: 16,
+                                                    color:
+                                                        AppColors.primaryColor,
+                                                  ),
+                                                  const SizedBox(height: 3),
+                                                  Text(
+                                                    _getText('copy_badge'),
+                                                    style: const TextStyle(
+                                                      fontSize: 10.5,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                      color: Color(0xFF9A3412),
+                                                      letterSpacing: 0.4,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
                                           ),
                                         ],
                                       ),
                                     ),
                                   ),
                                 ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // ── 2. Clean Reward Rules Trigger Card (Details Sheet) ─
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Material(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          child: InkWell(
+                            onTap: _showTermsBottomSheet,
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 15,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: AppColors.slate200),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.025),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryLight
+                                          .withValues(alpha: 0.7),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Icon(
+                                      Iconsax.shield_tick5,
+                                      color: AppColors.primaryColor,
+                                      size: 19,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          _getText('ready_title'),
+                                          style: const TextStyle(
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textColorPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          _getText('ready_sub'),
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: AppColors.textColorSecondary,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    _getText('details'),
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primaryColor,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 18,
+                                    color: AppColors.primaryColor,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // ── 4. App-Themed Saffron WhatsApp CTA + Share Icon ──────────
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    top: BorderSide(color: AppColors.slate100),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 50,
+                          child: ElevatedButton(
+                            onPressed: () => _shareViaWhatsApp(referralCode),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryColor,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _getText('whatsapp_cta'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.chat_rounded,
+                                    color: Color(0xFF16A34A),
+                                    size: 14,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // ── 2. Referral Rewards Row Card ───────────────────────
-                    Material(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      child: InkWell(
-                        onTap: () => Get.toNamed(RouteHelper.getWalletRoute()),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 15,
+                      const SizedBox(width: 10),
+                      SizedBox(
+                        width: 50,
+                        height: 50,
+                        child: OutlinedButton(
+                          onPressed: () => _shareViaSystem(referralCode),
+                          style: OutlinedButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            backgroundColor: const Color(0xFFFFF7ED),
+                            side: const BorderSide(color: Color(0xFFFDBA74)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                           ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.025),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Iconsax.gift,
-                                color: Color(0xFF334155),
-                                size: 20,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  _getText('rewards_row_title'),
-                                  style: const TextStyle(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF0F172A),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                '$coins',
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0F172A),
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                              const _GoldCoinIcon(size: 18),
-                              const SizedBox(width: 8),
-                              const Icon(
-                                Icons.chevron_right_rounded,
-                                color: Color(0xFF64748B),
-                                size: 20,
-                              ),
-                            ],
+                          child: const Icon(
+                            Iconsax.send_2,
+                            color: AppColors.primaryColor,
+                            size: 20,
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // ── 3. HOW IT WORKS? + T&Cs Header ─────────────────────
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _getText('how_it_works'),
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF334155),
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: _showTermsBottomSheet,
-                            behavior: HitTestBehavior.opaque,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 2,
-                              ),
-                              child: Text(
-                                _getText('tcs'),
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF2563EB),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // ── 4. Single Clean Summary Card (Points open in sheet) ──
-                    Material(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      child: InkWell(
-                        onTap: _showTermsBottomSheet,
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 15,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.025),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _getText('card_title'),
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF0F172A),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      _getText('card_sub'),
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xFF64748B),
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFEFF6FF),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _getText('you_earn'),
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF2563EB),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          _getText('up_to_100'),
-                                          style: const TextStyle(
-                                            fontSize: 13.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: Color(0xFF0F172A),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 5),
-                                        const _GoldCoinIcon(size: 16),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // ── 5. Bottom Fixed Action Buttons (Clean Pill Style) ───────────
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: const Border(
-                  top: BorderSide(color: Color(0xFFF1F5F9)),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, -4),
+                    ],
                   ),
-                ],
-              ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Outlined Secondary Action: Invite via WhatsApp
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: OutlinedButton.icon(
-                        onPressed: () => _shareViaWhatsApp(referralCode),
-                        icon: const Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          size: 18,
-                          color: Color(0xFF16A34A),
-                        ),
-                        label: Text(
-                          _getText('whatsapp_btn'),
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: Color(0xFFCBD5E1)),
-                          shape: const StadiumBorder(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Primary Solid Action: Refer Now
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: () => _shareViaSystem(referralCode),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryColor,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: const StadiumBorder(),
-                        ),
-                        child: Text(
-                          _getText('refer_now_btn'),
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     });
   }
 }
 
-class _BannerIllustration extends StatelessWidget {
-  const _BannerIllustration();
+class _AnimatedGoldCoinHero extends StatefulWidget {
+  final double size;
+
+  const _AnimatedGoldCoinHero({required this.size});
+
+  @override
+  State<_AnimatedGoldCoinHero> createState() => _AnimatedGoldCoinHeroState();
+}
+
+class _AnimatedGoldCoinHeroState extends State<_AnimatedGoldCoinHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _floatAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat(reverse: true);
+    _floatAnim = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 82,
-      height: 82,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
+    return AnimatedBuilder(
+      animation: _floatAnim,
+      builder: (context, child) {
+        final double dy = -6.0 * _floatAnim.value;
+        final double shadowScale = 1.0 - (0.08 * _floatAnim.value);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Transform.translate(
+              offset: Offset(0, dy),
+              child: child,
             ),
-          ),
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              shape: BoxShape.circle,
-            ),
-          ),
-          Transform.rotate(
-            angle: -0.25,
-            child: const Icon(
-              Icons.campaign_rounded,
-              color: Colors.white,
-              size: 40,
-            ),
-          ),
-          const Positioned(
-            top: 8,
-            right: 8,
-            child: _GoldCoinIcon(size: 16),
-          ),
-          Positioned(
-            bottom: 10,
-            left: 8,
-            child: Container(
-              width: 9,
-              height: 9,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFDE047).withValues(alpha: 0.85),
-                shape: BoxShape.circle,
+            const SizedBox(height: 6),
+            Transform.scale(
+              scaleX: shadowScale,
+              child: Container(
+                width: widget.size * 0.52,
+                height: 10,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFB48608).withValues(alpha: 0.22),
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        );
+      },
+      child: SizedBox(
+        height: widget.size,
+        child: Image.asset(
+          'assets/images/refer_gold_coin.png',
+          fit: BoxFit.contain,
+        ),
       ),
     );
   }
@@ -1028,7 +1250,7 @@ class _GoldCoinIcon extends StatelessWidget {
       alignment: Alignment.center,
       child: Icon(
         Icons.currency_rupee_rounded,
-        size: size * 0.62,
+        size: size * 0.6,
         color: const Color(0xFF92400E),
       ),
     );

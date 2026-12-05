@@ -8,6 +8,7 @@ import '../models/corporate_contract_request_model.dart';
 
 abstract class CorporateRepository {
   Future<ResponseModel> createContract(CorporateContractRequestModel request);
+  Future<ResponseModel> updateVendor(String id, Map<String, dynamic> data);
   Future<ResponseModel> getVendors({String? search, int page = 1});
   Future<ResponseModel> toggleVendorStatus(String id);
   Future<ResponseModel> getVendorDetails(String id);
@@ -30,6 +31,14 @@ class CorporateRepositoryImpl implements CorporateRepository {
     return await _apiClient.post(
       AppConstants.createVendorUrl,
       data: request.toJson(),
+    );
+  }
+
+  @override
+  Future<ResponseModel> updateVendor(String id, Map<String, dynamic> data) async {
+    return await _apiClient.put(
+      '${AppConstants.createVendorUrl}/$id',
+      data: data,
     );
   }
 

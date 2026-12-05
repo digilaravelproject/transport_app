@@ -270,7 +270,9 @@ class _ContractDetailsScreenState extends State<ContractDetailsScreen> {
           _buildInfoRow(AppTextConstants.contractPerson.tr, vendor.contactPerson ?? 'N/A'),
           _buildInfoRow(
             AppTextConstants.period.tr,
-            '${formatDate(vendor.startDate)} to ${formatDate(vendor.endDate)}',
+            vendor.endDate != null
+                ? '${formatDate(vendor.startDate)} to ${formatDate(vendor.endDate)}'
+                : '${formatDate(vendor.startDate)} - Ongoing',
           ),
           _buildInfoRow(AppTextConstants.dutyType.tr, vendor.dutyType ?? 'N/A'),
           _buildInfoRow(AppTextConstants.vehicleType.tr, vendor.vehicleTypeName ?? 'N/A'),

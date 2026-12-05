@@ -27,17 +27,17 @@ class NotificationModel {
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
     return NotificationModel(
-      id: json['id'],
-      tenantId: json['tenant_id'],
-      userId: json['user_id'],
-      type: json['type'] ?? 'general',
-      title: json['title'] ?? '',
-      message: json['message'] ?? '',
-      data: json['data'],
-      isRead: json['is_read'] ?? false,
-      priority: json['priority'] ?? 'low',
-      createdAt: json['created_at'] ?? '',
-      updatedAt: json['updated_at'] ?? '',
+      id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      tenantId: json['tenant_id'] is int ? json['tenant_id'] as int : int.tryParse(json['tenant_id']?.toString() ?? ''),
+      userId: json['user_id'] is int ? json['user_id'] as int : int.tryParse(json['user_id']?.toString() ?? ''),
+      type: json['type']?.toString() ?? 'general',
+      title: json['title']?.toString() ?? '',
+      message: json['message']?.toString() ?? '',
+      data: json['data'] is Map ? Map<String, dynamic>.from(json['data'] as Map) : null,
+      isRead: json['is_read'] == true || json['is_read'] == 1,
+      priority: json['priority']?.toString() ?? 'low',
+      createdAt: json['created_at']?.toString() ?? '',
+      updatedAt: json['updated_at']?.toString() ?? '',
     );
   }
 }

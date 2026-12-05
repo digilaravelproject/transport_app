@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/services/network/response_model.dart';
+import '../../../core/services/notifications/push_notification_service.dart';
 import '../../../core/utils/custom_snackbar.dart';
 import '../domain/models/user_model.dart';
 import '../../../routes/route_helper.dart';
@@ -370,6 +371,9 @@ class AuthController extends GetxController {
         // Navigate to dashboard after a short delay
         await Future.delayed(const Duration(milliseconds: 500));
         Get.offAllNamed(RouteHelper.getDashboardRoute());
+        if (Get.isRegistered<PushNotificationService>()) {
+          PushNotificationService.instance.handlePendingInitialMessage();
+        }
       } else {
         CustomSnackbar.showError(response.message ?? 'Invalid OTP. Please try again.');
       }

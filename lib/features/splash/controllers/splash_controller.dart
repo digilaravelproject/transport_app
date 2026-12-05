@@ -1,5 +1,6 @@
 import 'package:flutter/animation.dart';
 import 'package:get/get.dart';
+import '../../../core/services/notifications/push_notification_service.dart';
 import '../../../core/services/storage/shared_prefs.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../routes/route_helper.dart';
@@ -59,6 +60,9 @@ class SplashController extends GetxController with GetSingleTickerProviderStateM
 
         if (isLoggedIn) {
           Get.offAllNamed(RouteHelper.getDashboardRoute());
+          if (Get.isRegistered<PushNotificationService>()) {
+            PushNotificationService.instance.handlePendingInitialMessage();
+          }
         } else {
           Get.offAllNamed(RouteHelper.getIntroRoute());
         }

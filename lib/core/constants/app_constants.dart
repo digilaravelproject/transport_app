@@ -31,6 +31,7 @@ class AppConstants {
   static const String resendOtpUrl = '/api/auth/resend-login-otp';
   static const String verifyLoginOtpUrl = '/api/auth/verify-login-otp';
   static const String registerSendOtpUrl = '/api/auth/register/send-otp';
+  static String referralUserByCodeUrl(String code) => '/api/referrals/users/$code';
   static const String plansListUrl = '/api/plans/list';
   static const String createSubscriptionUrl = '/api/v1/subscriptions';
   static const String verifyPaymentUrl = '/api/v1/subscriptions/verify-payment';

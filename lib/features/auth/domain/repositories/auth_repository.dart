@@ -10,13 +10,15 @@ class AuthRepository implements AuthRepositoryInterface {
   AuthRepository(this._apiClient);
 
   @override
-  Future<ResponseModel> sendOtp(String email) async {
+  Future<ResponseModel> sendOtp(String email, {String? referralCode}) async {
     try {
+      final Map<String, dynamic> payload = {'email': email};
+      if (referralCode != null && referralCode.trim().isNotEmpty) {
+        payload['referral_code'] = referralCode.trim().toUpperCase();
+      }
       final response = await _apiClient.post(
         AppConstants.sendOtpUrl,
-        data: {
-          'email': email,
-        },
+        data: payload,
         handleError: false,
         showToaster: false,
       );
@@ -56,14 +58,18 @@ class AuthRepository implements AuthRepositoryInterface {
   }
 
   @override
-  Future<ResponseModel> verifyLoginOtp(String email, String otp) async {
+  Future<ResponseModel> verifyLoginOtp(String email, String otp, {String? referralCode}) async {
     try {
+      final Map<String, dynamic> payload = {
+        'email': email,
+        'otp': otp,
+      };
+      if (referralCode != null && referralCode.trim().isNotEmpty) {
+        payload['referral_code'] = referralCode.trim().toUpperCase();
+      }
       final response = await _apiClient.post(
         AppConstants.verifyLoginOtpUrl,
-        data: {
-          'email': email,
-          'otp': otp,
-        },
+        data: payload,
         handleError: false,
         showToaster: false,
       );
@@ -74,6 +80,26 @@ class AuthRepository implements AuthRepositoryInterface {
       return ResponseModel(
         isSuccess: false,
         message: 'Failed to verify OTP',
+        statusCode: 500,
+      );
+    }
+  }
+
+  @override
+  Future<ResponseModel> verifyReferralCode(String code) async {
+    try {
+      final cleanCode = Uri.encodeComponent(code.trim().toUpperCase());
+      return await _apiClient.get(
+        AppConstants.referralUserByCodeUrl(cleanCode),
+        handleError: false,
+        showToaster: false,
+        showInternetScreen: false,
+      );
+    } catch (e) {
+      print('❌ Error in verifyReferralCode repository: $e');
+      return const ResponseModel(
+        isSuccess: false,
+        message: 'Failed to verify referral code',
         statusCode: 500,
       );
     }

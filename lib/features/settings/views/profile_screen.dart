@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -16,6 +17,7 @@ import '../controllers/settings_controller.dart';
 import '../../../core/constants/app_text_constants.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/translations/localization_controller.dart';
+import '../../../core/utils/custom_snackbar.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -193,6 +195,70 @@ class ProfileScreen extends StatelessWidget {
                       label: AppTextConstants.address.tr,
                       value: profile?.address ?? 'N/A',
                       icon: Iconsax.location,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // ── Referral & Wallet ───────────────────────────────────────
+              Align(
+                alignment: Alignment.centerLeft,
+                child: AppText('Referral & Wallet', style: AppTextStyle.subheading),
+              ),
+              const SizedBox(height: 12),
+              AppCard(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InfoTile(
+                            label: 'My Referral Code',
+                            value: (profile?.referralCode != null && profile!.referralCode!.isNotEmpty)
+                                ? profile.referralCode!
+                                : 'N/A',
+                            icon: Iconsax.ticket_discount,
+                            valueColor: AppColors.primaryColor,
+                          ),
+                        ),
+                        if (profile?.referralCode != null && profile!.referralCode!.isNotEmpty)
+                          IconButton(
+                            onPressed: () {
+                              Clipboard.setData(ClipboardData(text: profile.referralCode!));
+                              HapticFeedback.mediumImpact();
+                              CustomSnackbar.showSuccess('Referral code copied!');
+                            },
+                            icon: const Icon(Iconsax.copy, size: 18, color: AppColors.primaryColor),
+                            tooltip: 'Copy Referral Code',
+                          ),
+                      ],
+                    ),
+                    if (profile?.usedReferralCode != null && profile!.usedReferralCode!.isNotEmpty) ...[
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Divider(height: 1, indent: 36, color: AppColors.dividerColor),
+                      ),
+                      InfoTile(
+                        label: 'Used Referral Code',
+                        value: profile.usedReferralCode!,
+                        icon: Iconsax.user_tick,
+                      ),
+                    ],
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: Divider(height: 1, indent: 36, color: AppColors.dividerColor),
+                    ),
+                    InkWell(
+                      onTap: () => Get.toNamed(RouteHelper.getWalletRoute()),
+                      borderRadius: BorderRadius.circular(8),
+                      child: InfoTile(
+                        label: 'Wallet Balance',
+                        value: '₹${profile?.walletBalance.toStringAsFixed(0) ?? '0'}',
+                        icon: Iconsax.wallet_3,
+                      ),
                     ),
                   ],
                 ),

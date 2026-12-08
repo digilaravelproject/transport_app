@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/services/network/response_model.dart';
 import '../../../core/utils/custom_snackbar.dart';
+import '../../auth/controllers/auth_controller.dart';
+import '../../auth/domain/models/user_model.dart';
 import '../domain/models/profile_model.dart';
 import '../domain/services/profile_service.dart';
 
@@ -48,11 +50,35 @@ class ProfileController extends GetxController {
     super.onClose();
   }
 
+  void _syncAuthUser(ProfileModel p) {
+    if (Get.isRegistered<AuthController>()) {
+      Get.find<AuthController>().currentUser.value = UserModel(
+        id: p.id,
+        name: p.name,
+        email: p.email,
+        phone: p.phone,
+        role: p.role,
+        tenantId: p.tenantId,
+        companyName: p.companyName,
+        ownerName: p.ownerName,
+        gstin: p.gstin,
+        address: p.address,
+        logoUrl: p.logoUrl,
+        remainingTrialDays: p.remainingTrialDays,
+        referralCode: p.referralCode,
+        referredBy: p.referredBy,
+        usedReferralCode: p.usedReferralCode,
+        walletBalance: p.walletBalance,
+      );
+    }
+  }
+
   Future<void> loadCachedProfile() async {
     final cachedProfile = await _getCachedProfileUseCase.execute();
     if (cachedProfile != null) {
       profile.value = cachedProfile;
       _populateControllers(cachedProfile);
+      _syncAuthUser(cachedProfile);
     }
   }
 
@@ -66,6 +92,7 @@ class ProfileController extends GetxController {
         final profileData = data['data'] ?? data;
         profile.value = ProfileModel.fromJson(profileData);
         _populateControllers(profile.value!);
+        _syncAuthUser(profile.value!);
       } else {
         CustomSnackbar.showError(
           response.message ?? 'Failed to fetch profile',
@@ -100,6 +127,7 @@ class ProfileController extends GetxController {
           final profileData = data['data'] ?? data;
           profile.value = ProfileModel.fromJson(profileData);
           _populateControllers(profile.value!);
+          _syncAuthUser(profile.value!);
         }
         
         // Clear selected image after successful update

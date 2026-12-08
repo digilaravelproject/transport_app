@@ -13,6 +13,11 @@ class ProfileModel {
   final String? gstin;
   final String? address;
   final String? logoUrl;
+  final int? remainingTrialDays;
+  final String? referralCode;
+  final int? referredBy;
+  final String? usedReferralCode;
+  final double walletBalance;
 
   ProfileModel({
     required this.id,
@@ -26,21 +31,37 @@ class ProfileModel {
     this.gstin,
     this.address,
     this.logoUrl,
+    this.remainingTrialDays,
+    this.referralCode,
+    this.referredBy,
+    this.usedReferralCode,
+    this.walletBalance = 0,
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
     return ProfileModel(
-      id: json['id'] ?? 0,
-      name: json['name'] ?? '',
-      email: json['email'] ?? '',
-      phone: json['phone'],
-      role: json['role'] ?? '',
-      tenantId: json['tenant_id'],
-      companyName: json['company_name'],
-      ownerName: json['owner_name'],
-      gstin: json['gstin'],
-      address: json['address'],
-      logoUrl: AppConstants.getFileUrl(json['logo_url']),
+      id: json['id'] != null ? int.tryParse(json['id'].toString()) ?? 0 : 0,
+      name: json['name']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      phone: json['phone']?.toString(),
+      role: json['role']?.toString() ?? '',
+      tenantId: json['tenant_id'] != null ? int.tryParse(json['tenant_id'].toString()) : null,
+      companyName: json['company_name']?.toString(),
+      ownerName: json['owner_name']?.toString(),
+      gstin: json['gstin']?.toString(),
+      address: json['address']?.toString(),
+      logoUrl: AppConstants.getFileUrl(json['logo_url']?.toString()),
+      remainingTrialDays: json['remaining_trial_days'] != null
+          ? int.tryParse(json['remaining_trial_days'].toString())
+          : null,
+      referralCode: json['referral_code']?.toString(),
+      referredBy: json['referred_by'] != null
+          ? int.tryParse(json['referred_by'].toString())
+          : null,
+      usedReferralCode: json['used_referral_code']?.toString(),
+      walletBalance: json['wallet_balance'] != null
+          ? double.tryParse(json['wallet_balance'].toString()) ?? 0.0
+          : 0.0,
     );
   }
 
@@ -57,6 +78,11 @@ class ProfileModel {
       'gstin': gstin,
       'address': address,
       'logo_url': logoUrl,
+      'remaining_trial_days': remainingTrialDays,
+      'referral_code': referralCode,
+      'referred_by': referredBy,
+      'used_referral_code': usedReferralCode,
+      'wallet_balance': walletBalance,
     };
   }
 
@@ -78,6 +104,11 @@ class ProfileModel {
     String? gstin,
     String? address,
     String? logoUrl,
+    int? remainingTrialDays,
+    String? referralCode,
+    int? referredBy,
+    String? usedReferralCode,
+    double? walletBalance,
   }) {
     return ProfileModel(
       id: id ?? this.id,
@@ -91,11 +122,16 @@ class ProfileModel {
       gstin: gstin ?? this.gstin,
       address: address ?? this.address,
       logoUrl: logoUrl ?? this.logoUrl,
+      remainingTrialDays: remainingTrialDays ?? this.remainingTrialDays,
+      referralCode: referralCode ?? this.referralCode,
+      referredBy: referredBy ?? this.referredBy,
+      usedReferralCode: usedReferralCode ?? this.usedReferralCode,
+      walletBalance: walletBalance ?? this.walletBalance,
     );
   }
 
   @override
   String toString() {
-    return 'ProfileModel(id: $id, name: $name, email: $email, phone: $phone, role: $role, companyName: $companyName)';
+    return 'ProfileModel(id: $id, name: $name, email: $email, phone: $phone, role: $role, companyName: $companyName, referralCode: $referralCode)';
   }
 }

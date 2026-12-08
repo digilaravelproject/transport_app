@@ -89,6 +89,11 @@ class ProfileService implements ProfileServiceInterface {
         gstin: profile.gstin,
         address: profile.address,
         logoUrl: profile.logoUrl,
+        remainingTrialDays: profile.remainingTrialDays,
+        referralCode: profile.referralCode,
+        referredBy: profile.referredBy,
+        usedReferralCode: profile.usedReferralCode,
+        walletBalance: profile.walletBalance,
       );
       
       // Save to SharedPreferences

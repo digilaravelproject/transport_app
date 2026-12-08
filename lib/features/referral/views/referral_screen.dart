@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/language_button.dart';
 import '../../../routes/route_helper.dart';
 import '../../auth/controllers/auth_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 import '../../wallet/controllers/wallet_controller.dart';
 
 class ReferralScreen extends StatelessWidget {
@@ -16,8 +17,21 @@ class ReferralScreen extends StatelessWidget {
 
   String _getReferralCode() {
     try {
+      if (Get.isRegistered<ProfileController>()) {
+        final profileCode = Get.find<ProfileController>().profile.value?.referralCode?.trim();
+        if (profileCode != null && profileCode.isNotEmpty) {
+          return profileCode;
+        }
+      }
+    } catch (_) {}
+
+    try {
       final authController = Get.find<AuthController>();
       final user = authController.currentUser.value;
+      final userCode = user?.referralCode?.trim();
+      if (userCode != null && userCode.isNotEmpty) {
+        return userCode;
+      }
       if (user?.phone != null && user!.phone!.trim().length >= 4) {
         final cleanPhone = user.phone!.replaceAll(RegExp(r'[^0-9]'), '');
         final suffix = cleanPhone.length >= 4
@@ -636,14 +650,30 @@ class ReferralScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final referralCode = _getReferralCode();
     final localizationController = Get.find<LocalizationController>();
     final walletController = Get.isRegistered<WalletController>()
         ? Get.find<WalletController>()
         : Get.put(WalletController());
 
+    ProfileController? profileController;
+    try {
+      profileController = Get.find<ProfileController>();
+      if ((profileController.profile.value?.referralCode == null ||
+              profileController.profile.value!.referralCode!.trim().isEmpty) &&
+          !profileController.isLoading.value) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          profileController?.fetchProfile();
+        });
+      }
+    } catch (_) {}
+
     return Obx(() {
       final _ = localizationController.currentLanguageCode;
+      // Subscribe reactively to profile referralCode updates
+      final profileCode = profileController?.profile.value?.referralCode;
+      final referralCode = (profileCode != null && profileCode.trim().isNotEmpty)
+          ? profileCode.trim()
+          : _getReferralCode();
       final coins = walletController.coinBalance.value;
       final double coinSize =
           (MediaQuery.of(context).size.height * 0.23).clamp(155.0, 205.0);

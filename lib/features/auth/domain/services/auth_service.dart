@@ -12,8 +12,8 @@ class AuthService implements AuthServiceInterface {
   AuthService(this._authRepository);
 
   @override
-  Future<ResponseModel> sendOtp(String email) async {
-    return await _authRepository.sendOtp(email);
+  Future<ResponseModel> sendOtp(String email, {String? referralCode}) async {
+    return await _authRepository.sendOtp(email, referralCode: referralCode);
   }
 
   @override
@@ -22,8 +22,12 @@ class AuthService implements AuthServiceInterface {
   }
 
   @override
-  Future<ResponseModel> verifyLoginOtp(String email, String otp) async {
-    final response = await _authRepository.verifyLoginOtp(email, otp);
+  Future<ResponseModel> verifyLoginOtp(String email, String otp, {String? referralCode}) async {
+    final response = await _authRepository.verifyLoginOtp(
+      email,
+      otp,
+      referralCode: referralCode,
+    );
 
     // Auto-save token and user if success
     if (response.isSuccess && response.body != null) {
@@ -49,6 +53,11 @@ class AuthService implements AuthServiceInterface {
     }
 
     return response;
+  }
+
+  @override
+  Future<ResponseModel> verifyReferralCode(String code) async {
+    return await _authRepository.verifyReferralCode(code);
   }
 
   @override

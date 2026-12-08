@@ -1,9 +1,10 @@
 import '../../../../core/services/network/response_model.dart';
 
 abstract class AuthRepositoryInterface {
-  Future<ResponseModel> sendOtp(String email);
+  Future<ResponseModel> sendOtp(String email, {String? referralCode});
   Future<ResponseModel> resendOtp(String email);
-  Future<ResponseModel> verifyLoginOtp(String email, String otp);
+  Future<ResponseModel> verifyLoginOtp(String email, String otp, {String? referralCode});
+  Future<ResponseModel> verifyReferralCode(String code);
   Future<ResponseModel> registerSendOtp({
     required String vendorName,
     required String ownerName,

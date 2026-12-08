@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/services/network/response_model.dart';
@@ -18,6 +20,7 @@ class AuthController extends GetxController {
   final LogoutUseCase _logoutUseCase;
   final CheckLoginStatusUseCase _checkLoginStatusUseCase;
   final GetUserInfoUseCase _getUserInfoUseCase;
+  final VerifyReferralCodeUseCase? _verifyReferralCodeUseCase;
   var selectedCountryCode = '+91'.obs;
 
 
@@ -32,6 +35,7 @@ class AuthController extends GetxController {
     required LogoutUseCase logoutUseCase,
     required CheckLoginStatusUseCase checkLoginStatusUseCase,
     required GetUserInfoUseCase getUserInfoUseCase,
+    VerifyReferralCodeUseCase? verifyReferralCodeUseCase,
   })  : _sendOtpUseCase = sendOtpUseCase,
         _resendOtpUseCase = resendOtpUseCase,
         _verifyLoginOtpUseCase = verifyLoginOtpUseCase,
@@ -41,7 +45,8 @@ class AuthController extends GetxController {
         _verifyOtpUseCase = verifyOtpUseCase,
         _logoutUseCase = logoutUseCase,
         _checkLoginStatusUseCase = checkLoginStatusUseCase,
-        _getUserInfoUseCase = getUserInfoUseCase;
+        _getUserInfoUseCase = getUserInfoUseCase,
+        _verifyReferralCodeUseCase = verifyReferralCodeUseCase;
 
   final isLoading = false.obs;
   final currentMobile = ''.obs;
@@ -49,12 +54,19 @@ class AuthController extends GetxController {
 
   final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
+  final referralCodeController = TextEditingController();
   final passwordController = TextEditingController();
   final companyNameController = TextEditingController();
   final confirmPasswordController = TextEditingController();
   final nameController = TextEditingController();
   final phoneController = TextEditingController();
   final otpController = TextEditingController();
+
+  // Optional referral code lookup state on Login screen
+  final isCheckingReferral = false.obs;
+  final verifiedReferral = Rxn<Map<String, dynamic>>();
+  final referralError = RxnString();
+  Timer? _referralDebounce;
 
   @override
   void onInit() {
@@ -72,13 +84,93 @@ class AuthController extends GetxController {
   
   // Manual cleanup method if needed
   void disposeControllers() {
+    _referralDebounce?.cancel();
     emailController.dispose();
+    referralCodeController.dispose();
     passwordController.dispose();
     companyNameController.dispose();
     confirmPasswordController.dispose();
     nameController.dispose();
     phoneController.dispose();
     otpController.dispose();
+  }
+
+  String? get _activeReferralCode {
+    final verifiedCode = verifiedReferral.value?['referral_code']?.toString().trim();
+    if (verifiedCode != null && verifiedCode.isNotEmpty) return verifiedCode;
+    final typed = referralCodeController.text.trim().toUpperCase();
+    return typed.isNotEmpty ? typed : null;
+  }
+
+  void onReferralCodeChanged(String value) {
+    _referralDebounce?.cancel();
+    final trimmed = value.trim();
+    verifiedReferral.value = null;
+    referralError.value = null;
+
+    if (trimmed.isEmpty) {
+      isCheckingReferral.value = false;
+      return;
+    }
+
+    if (trimmed.length < 4) {
+      isCheckingReferral.value = false;
+      return;
+    }
+
+    _referralDebounce = Timer(const Duration(milliseconds: 500), () {
+      checkReferralCode(code: trimmed);
+    });
+  }
+
+  void clearReferralCode() {
+    _referralDebounce?.cancel();
+    referralCodeController.clear();
+    verifiedReferral.value = null;
+    referralError.value = null;
+    isCheckingReferral.value = false;
+  }
+
+  Future<void> checkReferralCode({String? code}) async {
+    final targetCode = (code ?? referralCodeController.text).trim().toUpperCase();
+    if (targetCode.isEmpty) {
+      clearReferralCode();
+      return;
+    }
+
+    isCheckingReferral.value = true;
+    referralError.value = null;
+
+    try {
+      final useCase = _verifyReferralCodeUseCase ??
+          VerifyReferralCodeUseCase(Get.find<AuthService>());
+      final response = await useCase.execute(targetCode);
+
+      // Ignore stale responses if the user continued editing
+      if (referralCodeController.text.trim().toUpperCase() != targetCode) {
+        return;
+      }
+
+      if (response.isSuccess && response.body is Map) {
+        verifiedReferral.value = Map<String, dynamic>.from(response.body as Map);
+        referralError.value = null;
+      } else {
+        verifiedReferral.value = null;
+        referralError.value = response.message.isNotEmpty
+            ? response.message
+            : 'Invalid referral code';
+      }
+    } catch (_) {
+      if (referralCodeController.text.trim().toUpperCase() == targetCode) {
+        verifiedReferral.value = null;
+        referralError.value = 'Unable to verify referral code';
+      }
+    } finally {
+      if (referralCodeController.text.trim().toUpperCase() == targetCode ||
+          referralCodeController.text.trim().isEmpty) {
+        isCheckingReferral.value = false;
+      }
+    }
   }
 
   Future<void> checkLoginStatus() async {
@@ -207,9 +299,28 @@ class AuthController extends GetxController {
       }
       
       currentMobile.value = email; // Store email for OTP verification
-      
+
+      final enteredReferral = referralCodeController.text.trim().toUpperCase();
+      if (enteredReferral.isNotEmpty) {
+        _referralDebounce?.cancel();
+        if (verifiedReferral.value == null ||
+            enteredReferral !=
+                verifiedReferral.value?['referral_code']
+                    ?.toString()
+                    .toUpperCase()) {
+          await checkReferralCode();
+        }
+        if (referralError.value != null) {
+          CustomSnackbar.showError(referralError.value!);
+          return;
+        }
+      }
+
       // Call send-otp API
-      final response = await _sendOtpUseCase.execute(email);
+      final response = await _sendOtpUseCase.execute(
+        email,
+        referralCode: _activeReferralCode,
+      );
 
       print('📦 Login Response: $response');
       print('✅ isSuccess: ${response.isSuccess}');
@@ -351,6 +462,7 @@ class AuthController extends GetxController {
       final response = await _verifyLoginOtpUseCase.execute(
         email,
         otpController.text.trim(),
+        referralCode: _activeReferralCode,
       );
 
       if (response.isSuccess && response.body != null) {
@@ -364,6 +476,7 @@ class AuthController extends GetxController {
         }
         
         otpController.clear();
+        clearReferralCode();
         
         // Show success message
         CustomSnackbar.showSuccess(response.message ?? 'Login successful. Welcome back!');
@@ -396,6 +509,7 @@ class AuthController extends GetxController {
         // Clear user data
         currentUser.value = null;
         currentMobile.value = '';
+        clearReferralCode();
         
         // Show success message
         CustomSnackbar.showSuccess(response.message ?? 'Logged out successfully');
@@ -414,6 +528,7 @@ class AuthController extends GetxController {
       // Even if API fails, clear local data and navigate to login
       currentUser.value = null;
       currentMobile.value = '';
+      clearReferralCode();
       
       CustomSnackbar.showError('Logged out locally');
       await Future.delayed(const Duration(milliseconds: 500));
@@ -458,8 +573,8 @@ class SendOtpUseCase {
 
   SendOtpUseCase(this._authService);
 
-  Future<ResponseModel> execute(String email) async {
-    return await _authService.sendOtp(email);
+  Future<ResponseModel> execute(String email, {String? referralCode}) async {
+    return await _authService.sendOtp(email, referralCode: referralCode);
   }
 }
 
@@ -480,8 +595,22 @@ class VerifyLoginOtpUseCase {
 
   VerifyLoginOtpUseCase(this._authService);
 
-  Future<ResponseModel> execute(String email, String otp) async {
-    return await _authService.verifyLoginOtp(email, otp);
+  Future<ResponseModel> execute(String email, String otp, {String? referralCode}) async {
+    return await _authService.verifyLoginOtp(
+      email,
+      otp,
+      referralCode: referralCode,
+    );
+  }
+}
+
+class VerifyReferralCodeUseCase {
+  final AuthService _authService;
+
+  VerifyReferralCodeUseCase(this._authService);
+
+  Future<ResponseModel> execute(String code) async {
+    return await _authService.verifyReferralCode(code);
   }
 }
 

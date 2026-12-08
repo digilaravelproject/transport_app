@@ -47,6 +47,7 @@ class InitialBindings extends Bindings {
     Get.lazyPut(() => LogoutUseCase(Get.find<AuthService>()), fenix: true);
     Get.lazyPut(() => CheckLoginStatusUseCase(Get.find<AuthService>()), fenix: true);
     Get.lazyPut(() => GetUserInfoUseCase(Get.find<AuthService>()), fenix: true);
+    Get.lazyPut(() => VerifyReferralCodeUseCase(Get.find<AuthService>()), fenix: true);
 
     Get.lazyPut(
           () => AuthController(
@@ -60,6 +61,7 @@ class InitialBindings extends Bindings {
         logoutUseCase: Get.find<LogoutUseCase>(),
         checkLoginStatusUseCase: Get.find<CheckLoginStatusUseCase>(),
         getUserInfoUseCase: Get.find<GetUserInfoUseCase>(),
+        verifyReferralCodeUseCase: Get.find<VerifyReferralCodeUseCase>(),
       ),
       fenix: true,
     );
